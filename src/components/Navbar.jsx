@@ -1,8 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
 
 const Navbar = () => {
-  // DIYB: the contact page is dark, so the links switch to light text there.
-  const onDark = useLocation().pathname.endsWith("/contact");
+  // DIYB: the contact and projects pages are dark, so the links switch to
+  // light text there.
+  const onDark = /\/(contact|projects)$/.test(useLocation().pathname);
   const idle = onDark ? "text-white/[0.85] hover:text-white" : "text-black";
   return (
     <header className='header'>

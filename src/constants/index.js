@@ -148,25 +148,20 @@ export const socialLinks = [
 
 export const projects = [
   {
+    theme: "btn-back-blue",
+    name: "Chessteros App",
+    description:
+      "Our four-player chess app: play, learn and grow your own clan, with hand-cast pieces that come alive through NFC.",
+    link: "https://nlightmarecx.github.io/chessteros-app/",
+    linkLabel: "Open the app",
+  },
+  {
     theme: "btn-back-red",
     name: "WineHead talking souvenirs",
     description:
       "NFC figurines that sing Georgian folk songs, say toasts and store memories from a trip.",
-    link: LINKEDIN_URL,
-  },
-  {
-    theme: "btn-back-green",
-    name: "Motion CV",
-    description:
-      "NFC rings and hand-cast chess pieces that open my resume with a tap of a phone.",
-    link: LINKEDIN_URL,
-  },
-  {
-    theme: "btn-back-blue",
-    name: "Papermen Kingdom",
-    description:
-      "A childhood world of hand-painted paper warriors, each with a name, faction, stats and skills.",
-    link: LINKEDIN_URL,
+    link: "https://beautiful-fox-28ecbc.netlify.app/wineHead-gvinovkakhuro",
+    linkLabel: "See the demo",
   },
   {
     theme: "btn-back-yellow",
@@ -174,5 +169,6 @@ export const projects = [
     description:
       "Four-player chess for education: clans, houses and hand-cast pieces children make themselves.",
     link: GITHUB_URL,
+    linkLabel: "On GitHub",
   },
 ];
