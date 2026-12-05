@@ -41,7 +41,7 @@ export const PLANET_RADIUS = 30;
 export const PLANET_SPIN_SPEED = 0.05;
 export const PLANET_SOIL_COLOR = "#304333"; // the ground under the grass
 // How lumpy the planet is (0 = perfect sphere, 0.15 = very bumpy), and how
-// many craters it has. The top, where the rose and prince stand, stays smooth.
+// many craters it has. The top, where the rose stands, stays smooth.
 export const PLANET_BUMPINESS = 0.14;
 export const PLANET_CRATERS = 7;
 
@@ -63,13 +63,6 @@ export const GRASS_BALD_AMOUNT = 0.32;
 export const ROSE_COLOR = "#e0412b"; // red-orange bloom
 // Height of the rose in world units (the planet radius is 30).
 export const ROSE_SCALE = 9.2;
-
-// The Little Prince beside the rose: a picture in website/public/images/.
-// PRINCE_SCALE is his height in world units (the rose is ROSE_SCALE tall);
-// PRINCE_OFFSET is how far from the rose he stands (an angle, in radians).
-export const PRINCE_IMAGE = `${import.meta.env.BASE_URL}images/little-prince.png`;
-export const PRINCE_SCALE = 9;
-export const PRINCE_OFFSET = 0.2;
 
 // ---- Space -------------------------------------------------------------------
 export const STAR_COUNT = 200;

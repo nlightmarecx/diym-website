@@ -1,5 +1,4 @@
 import { useFrame } from "@react-three/fiber";
-import { Billboard, useTexture } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -20,9 +19,6 @@ import {
   PLANET_RADIUS,
   PLANET_SOIL_COLOR,
   PLANET_SPIN_SPEED,
-  PRINCE_IMAGE,
-  PRINCE_OFFSET,
-  PRINCE_SCALE,
   ROSE_COLOR,
   ROSE_SCALE,
 } from "./cosmosConfig";
@@ -57,7 +53,7 @@ function roseAxis() {
 
 // ---- Planet shape -------------------------------------------------------------
 // A lumpy, moon-like surface: noise bumps plus a few craters. Around the top
-// (where the rose and the prince stand, on the spin axis) it stays smooth.
+// (where the rose stands, on the spin axis) it stays smooth.
 const LAWN_ANGLE = 0.38; // radians around the top kept smooth and grassy
 
 const craters = (() => {
@@ -329,30 +325,6 @@ function Rose() {
   );
 }
 
-// The Little Prince as a picture that always faces the camera, standing on
-// the ground (his feet at the bottom edge of the image).
-function Prince({ position }) {
-  const tex = useTexture(PRINCE_IMAGE);
-  const aspect = tex.image ? tex.image.width / tex.image.height : 0.55;
-  useLayoutEffect(() => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-  }, [tex]);
-  return (
-    <Billboard position={position} lockX lockZ>
-      <mesh position={[0, PRINCE_SCALE / 2, 0]}>
-        <planeGeometry args={[PRINCE_SCALE * aspect, PRINCE_SCALE]} />
-        <meshBasicMaterial
-          map={tex}
-          transparent
-          alphaTest={0.08}
-          toneMapped={false}
-        />
-      </mesh>
-    </Billboard>
-  );
-}
-
 export default function GrassPlanet({ motion }) {
   const spin = useRef();
   const lowPower = useMemo(isLowPowerDevice, []);
@@ -364,21 +336,6 @@ export default function GrassPlanet({ motion }) {
     [],
   );
   const geometry = useMemo(planetGeometry, []);
-  // The prince stands beside the rose, a little to one side as seen from the
-  // end of the camera path, still on the smooth lawn around the top.
-  const princePosition = useMemo(() => {
-    const end = CAMERA_KEYFRAMES[CAMERA_KEYFRAMES.length - 1].pos;
-    const view = new THREE.Vector3(...end)
-      .sub(new THREE.Vector3(...PLANET_POSITION))
-      .applyQuaternion(align.clone().invert())
-      .normalize();
-    const side = new THREE.Vector3().crossVectors(UP, view).normalize();
-    const n = UP.clone()
-      .addScaledVector(side, Math.tan(PRINCE_OFFSET))
-      .normalize();
-    return n.multiplyScalar(surfaceRadius(n) - 0.1).toArray();
-  }, [align]);
-
   useFrame((_, delta) => {
     spin.current.rotation.y +=
       PLANET_SPIN_SPEED * Math.min(delta, 0.1) * motion;
@@ -395,7 +352,6 @@ export default function GrassPlanet({ motion }) {
       <group position={[0, PLANET_RADIUS * 0.995, 0]}>
         <Rose />
       </group>
-      <Prince position={princePosition} />
     </group>
   );
 }
