@@ -119,7 +119,9 @@ export const GATE_PLACEHOLDERS = [
 export const GATE_PLACEHOLDER_INTERVAL_MS = 2500;
 
 // ---- Mid-journey showcase cards (text and an object in one card) -----------
-// Each entry shows while the scroll is between `from` and `to` (0 = top of the
+// One card stays on screen through all the entries; its content switches
+// straight from one entry to the next (no fade), so give each entry's `from`
+// the previous entry's `to`. Each entry shows while the scroll is between `from` and `to` (0 = top of the
 // page, 1 = bottom). `source` is a file in website/public/: a 3D model
 // ("models/name.glb") or a picture ("images/name.png"). Leave it null to show
 // the built-in placeholder ("chess" = a chess piece, "mold" = a two-part mold).
@@ -134,11 +136,13 @@ export const SHOWCASE_ITEMS = [
   },
   {
     title: "We Make Multi-Part Silicone Mold Frames, and Cast Silicone Molds",
-    from: 0.44,
+    from: 0.4,
     to: 0.64,
     source: null,
     placeholder: "mold",
   },
 ];
 // How fast the showcase objects turn around each axis (radians per second).
-export const SHOWCASE_SPIN_SPEED = { x: 0.35, y: 0.7, z: 0.2 };
+// The default turns slowly around the object's upright axis only (like a
+// turntable; "Z up" in Blender is Y here).
+export const SHOWCASE_SPIN_SPEED = { x: 0, y: 0.35, z: 0 };

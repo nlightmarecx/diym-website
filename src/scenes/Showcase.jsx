@@ -110,7 +110,7 @@ function MoldBox() {
 
 // A .glb model, centred and scaled to about `size` units tall. Parts without
 // their own material get `color` as a polished-stone finish.
-export function GlbModel({ url, size = 3, color = "#e9e2cf" }) {
+export function GlbModel({ url, size = 3.4, color = "#e9e2cf" }) {
   const { scene } = useGLTF(url, true); // Draco and meshopt files both work
   const fitted = useMemo(() => {
     const clone = scene.clone(true);

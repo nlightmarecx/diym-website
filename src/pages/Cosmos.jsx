@@ -181,11 +181,10 @@ const Cosmos = () => {
   const progressRef = useRef(0);
   const planetTextRef = useRef(null);
   const planetCtaRef = useRef(null);
-  const showcaseRefs = useRef([]);
-  // Which showcase cards are on screen (their 3D views only render then).
-  const [showcaseActive, setShowcaseActive] = useState(() =>
-    SHOWCASE_ITEMS.map(() => false),
-  );
+  const showcaseRef = useRef(null);
+  // Which showcase entry the card shows (-1 = card off screen). Only that
+  // entry's 3D view renders.
+  const [showcaseIndex, setShowcaseIndex] = useState(-1);
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [atStart, setAtStart] = useState(true);
@@ -201,22 +200,25 @@ const Cosmos = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? window.scrollY / max : 0;
       progressRef.current = Math.min(1, Math.max(0, p));
-      // Mid-journey texts: fade in and out across each item's scroll window.
-      SHOWCASE_ITEMS.forEach(({ from, to }, i) => {
-        const el = showcaseRefs.current[i];
-        if (!el) return;
-        const fadeIn = Math.min(1, Math.max(0, (p - from) / 0.035));
-        const fadeOut = Math.min(1, Math.max(0, (to - p) / 0.035));
+      // Mid-journey card: fades in at the first entry, fades out after the
+      // last, and switches its content straight between entries.
+      const first = SHOWCASE_ITEMS[0];
+      const last = SHOWCASE_ITEMS[SHOWCASE_ITEMS.length - 1];
+      if (showcaseRef.current) {
+        const fadeIn = Math.min(1, Math.max(0, (p - first.from) / 0.035));
+        const fadeOut = Math.min(1, Math.max(0, (last.to - p) / 0.035));
         const v = Math.min(fadeIn, fadeOut);
-        el.style.opacity = String(v * v * (3 - 2 * v));
-        el.style.transform = `translate(-50%, calc(-50% + ${(1 - v) * 16}px))`;
-      });
-      const active = SHOWCASE_ITEMS.map(
-        ({ from, to }) => p > from - 0.02 && p < to + 0.02,
-      );
-      setShowcaseActive((prev) =>
-        prev.every((x, i) => x === active[i]) ? prev : active,
-      );
+        showcaseRef.current.style.opacity = String(v * v * (3 - 2 * v));
+        showcaseRef.current.style.transform = `translate(-50%, calc(-50% + ${(1 - v) * 16}px))`;
+      }
+      let index = -1;
+      if (p > first.from - 0.02 && p < last.to + 0.02) {
+        index = 0;
+        SHOWCASE_ITEMS.forEach(({ from }, i) => {
+          if (p >= from) index = i;
+        });
+      }
+      setShowcaseIndex(index);
       if (planetTextRef.current) {
         const t = Math.min(
           1,
@@ -280,38 +282,47 @@ const Cosmos = () => {
         }}
       />
 
-      {/* Mid-journey showcase: text and object together in one card, in the
-          Contact page's style (on phones the object comes first). */}
-      {SHOWCASE_ITEMS.map((item, i) => (
-        <div
-          key={item.title}
-          ref={(el) => {
-            showcaseRefs.current[i] = el;
-          }}
-          aria-hidden="true"
-          className="pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(920px,90vw)]"
-          style={{ opacity: 0, transform: "translate(-50%, -50%)" }}
-        >
-          <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-[rgba(0,255,255,0.65)] bg-black/60 p-5 shadow-[0_0_7.5px_4px_royalblue] backdrop-blur-sm sm:flex-row-reverse sm:gap-6 sm:p-8">
-            <div className="h-[210px] w-full sm:h-[300px] sm:w-[42%]">
-              <ShowcaseView
-                item={item}
-                active={showcaseActive[i]}
-                reducedMotion={reducedMotion}
-              />
-            </div>
-            <h2
-              className="text-center font-display font-extrabold leading-[1.12] text-white sm:flex-1 sm:text-left"
-              style={{
-                fontSize: "clamp(1.4rem, 3vw, 2.8rem)",
-                textShadow: "0 0 1px cyan, 0 0 18px royalblue",
-              }}
-            >
-              {item.title}
-            </h2>
-          </div>
+      {/* Mid-journey showcase: one card in the Contact page's style, holding
+          the text and the object (object first on phones). Its content
+          switches straight from one entry to the next. All entries sit in the
+          same grid cell, so the card keeps one size and never jumps. */}
+      <div
+        ref={showcaseRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(920px,90vw)]"
+        style={{ opacity: 0, transform: "translate(-50%, -50%)" }}
+      >
+        <div className="grid rounded-lg border-2 border-[rgba(0,255,255,0.65)] bg-black/60 p-5 shadow-[0_0_7.5px_4px_royalblue] backdrop-blur-sm sm:p-8">
+          {SHOWCASE_ITEMS.map((item, i) => {
+            const current = i === Math.max(0, showcaseIndex);
+            return (
+              <div
+                key={item.title}
+                className={`flex flex-col items-center gap-2 [grid-area:1/1] sm:flex-row-reverse sm:gap-6 ${
+                  current ? "visible" : "invisible"
+                }`}
+              >
+                <div className="h-[230px] w-full sm:h-[340px] sm:w-[44%]">
+                  <ShowcaseView
+                    item={item}
+                    active={showcaseIndex === i}
+                    reducedMotion={reducedMotion}
+                  />
+                </div>
+                <h2
+                  className="text-center font-display font-extrabold leading-[1.12] text-white sm:flex-1 sm:text-left"
+                  style={{
+                    fontSize: "clamp(1.4rem, 3vw, 2.8rem)",
+                    textShadow: "0 0 1px cyan, 0 0 18px royalblue",
+                  }}
+                >
+                  {item.title}
+                </h2>
+              </div>
+            );
+          })}
         </div>
-      ))}
+      </div>
 
       {/* Headline over the planet, fading in as it comes into view. Only the
           button takes clicks; the rest lets the pointer through. */}
