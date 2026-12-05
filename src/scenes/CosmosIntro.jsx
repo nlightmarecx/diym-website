@@ -23,7 +23,6 @@ import {
   TORUS_TUBE,
 } from "./cosmosConfig";
 import GrassPlanet from "./GrassPlanet";
-import Showcase from "./Showcase";
 
 // All tunable numbers live in ./cosmosConfig.js. This file is the machinery.
 
@@ -260,7 +259,6 @@ export default function CosmosIntro({ progressRef, reducedMotion, onReady }) {
       <CameraRig progressRef={smoothRef} />
       <LogoBox smoothRef={smoothRef} motion={motion} />
       <Torus motion={motion} />
-      <Showcase smoothRef={smoothRef} motion={motion} />
       <Stars />
       <GrassPlanet motion={motion} />
     </>

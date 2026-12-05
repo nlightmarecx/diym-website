@@ -27,6 +27,9 @@ const GLOW_HOVER =
  * variant="glow"    dark pill with a gradient ring and glow (default)
  * variant="solid"   filled with the artwork gradient, dark text
  * variant="outline" transparent with a thin light border
+ * variant="cyan"    the Contact page's "Send message" button (cyan, turns
+ *                   green on hover)
+ * size="lg"         bigger text and padding
  *
  * With `hoverLabel`, the label swaps to it on hover or keyboard focus.
  * With `autoSwap`, it also swaps by itself: `label` for restMs, then
@@ -37,6 +40,7 @@ export const CTAButton = ({
   label,
   hoverLabel,
   variant = "glow",
+  size = "md",
   autoSwap = false,
   restMs = 3000,
   altMs = 1000,
@@ -72,8 +76,9 @@ export const CTAButton = ({
       )}
     </>
   );
-  const pill =
-    "relative flex min-h-[44px] items-center justify-center overflow-hidden whitespace-nowrap rounded-full px-6 font-poppins text-base font-medium";
+  const pill = `relative flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full font-poppins font-medium ${
+    size === "lg" ? "min-h-[46px] px-5 text-base sm:min-h-[52px] sm:px-7 sm:text-lg" : "min-h-[44px] px-6 text-base"
+  }`;
 
   if (variant === "solid") {
     return (
@@ -84,6 +89,23 @@ export const CTAButton = ({
         style={{ backgroundImage: GRADIENT }}
       >
         <span className={`${pill} text-[#0b0d12]`}>{labels}</span>
+      </Link>
+    );
+  }
+  if (variant === "cyan") {
+    return (
+      <Link
+        to={to}
+        aria-label={swap ? hoverLabel : undefined}
+        className={`contact-send group inline-flex items-center justify-center whitespace-nowrap rounded font-poppins font-bold ${
+          size === "lg"
+            ? "min-h-[46px] px-5 text-base sm:min-h-[52px] sm:px-7 sm:text-lg"
+            : "min-h-[44px] px-6 text-base"
+        }`}
+      >
+        <span className="relative flex items-center justify-center">
+          {labels}
+        </span>
       </Link>
     );
   }

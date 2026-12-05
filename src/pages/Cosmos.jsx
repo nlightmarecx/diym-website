@@ -7,6 +7,7 @@ import { CTAButton, CTAGroup } from "../components/CTA";
 import { VISITOR_NAME_KEY } from "../constants/social";
 import SocialIcons from "../components/SocialIcons";
 import CosmosIntro from "../scenes/CosmosIntro";
+import ShowcaseView from "../scenes/Showcase";
 import {
   CUBE_EDGE_COLOR,
   SHOWCASE_ITEMS,
@@ -181,6 +182,10 @@ const Cosmos = () => {
   const planetTextRef = useRef(null);
   const planetCtaRef = useRef(null);
   const showcaseRefs = useRef([]);
+  // Which showcase cards are on screen (their 3D views only render then).
+  const [showcaseActive, setShowcaseActive] = useState(() =>
+    SHOWCASE_ITEMS.map(() => false),
+  );
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [atStart, setAtStart] = useState(true);
@@ -204,8 +209,14 @@ const Cosmos = () => {
         const fadeOut = Math.min(1, Math.max(0, (to - p) / 0.035));
         const v = Math.min(fadeIn, fadeOut);
         el.style.opacity = String(v * v * (3 - 2 * v));
-        el.style.transform = `translateY(calc(-50% + ${(1 - v) * 16}px))`;
+        el.style.transform = `translate(-50%, calc(-50% + ${(1 - v) * 16}px))`;
       });
+      const active = SHOWCASE_ITEMS.map(
+        ({ from, to }) => p > from - 0.02 && p < to + 0.02,
+      );
+      setShowcaseActive((prev) =>
+        prev.every((x, i) => x === active[i]) ? prev : active,
+      );
       if (planetTextRef.current) {
         const t = Math.min(
           1,
@@ -269,8 +280,8 @@ const Cosmos = () => {
         }}
       />
 
-      {/* Mid-journey texts (left; above the object on phones). The objects
-          themselves are drawn in the 3D scene (src/scenes/Showcase.jsx). */}
+      {/* Mid-journey showcase: text and object together in one card, in the
+          Contact page's style (on phones the object comes first). */}
       {SHOWCASE_ITEMS.map((item, i) => (
         <div
           key={item.title}
@@ -278,19 +289,27 @@ const Cosmos = () => {
             showcaseRefs.current[i] = el;
           }}
           aria-hidden="true"
-          className="pointer-events-none fixed left-[6vw] right-[6vw] top-[30%] z-10 sm:right-auto sm:top-1/2"
-          style={{ opacity: 0, transform: "translateY(-50%)" }}
+          className="pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(920px,90vw)]"
+          style={{ opacity: 0, transform: "translate(-50%, -50%)" }}
         >
-          <h2
-            className="max-w-[18ch] font-display font-extrabold leading-[1.1] text-white"
-            style={{
-              fontSize: "clamp(1.45rem, 3vw, 3rem)",
-              textShadow:
-                "0 3px 14px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.6)",
-            }}
-          >
-            {item.title}
-          </h2>
+          <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-[rgba(0,255,255,0.65)] bg-black/60 p-5 shadow-[0_0_7.5px_4px_royalblue] backdrop-blur-sm sm:flex-row-reverse sm:gap-6 sm:p-8">
+            <div className="h-[210px] w-full sm:h-[300px] sm:w-[42%]">
+              <ShowcaseView
+                item={item}
+                active={showcaseActive[i]}
+                reducedMotion={reducedMotion}
+              />
+            </div>
+            <h2
+              className="text-center font-display font-extrabold leading-[1.12] text-white sm:flex-1 sm:text-left"
+              style={{
+                fontSize: "clamp(1.4rem, 3vw, 2.8rem)",
+                textShadow: "0 0 1px cyan, 0 0 18px royalblue",
+              }}
+            >
+              {item.title}
+            </h2>
+          </div>
         </div>
       ))}
 
@@ -298,11 +317,11 @@ const Cosmos = () => {
           button takes clicks; the rest lets the pointer through. */}
       <div
         ref={planetTextRef}
-        className="pointer-events-none fixed left-[6vw] right-[6vw] top-[14vh] z-10 sm:right-auto sm:top-[24vh]"
+        className="pointer-events-none fixed left-[6vw] right-[6vw] top-[13vh] z-10 sm:left-[11vw] sm:right-auto sm:top-[21vh]"
         style={{ opacity: 0 }}
       >
         <p
-          className="font-poppins text-[0.95rem] font-medium uppercase tracking-[0.25em] text-white/80 sm:text-[1.1rem]"
+          className="font-poppins text-[1rem] font-medium uppercase tracking-[0.25em] text-white/80 sm:text-[1.3rem]"
           style={{ textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}
         >
           Expand Your World
@@ -310,7 +329,7 @@ const Cosmos = () => {
         <h2
           className="mt-3 max-w-[22ch] font-display font-extrabold leading-[1.1]"
           style={{
-            fontSize: "clamp(1.45rem, 2.7vw, 2.8rem)",
+            fontSize: "clamp(1.7rem, 3.4vw, 3.5rem)",
             filter:
               "drop-shadow(0 3px 10px rgba(0,0,0,0.65)) drop-shadow(0 1px 2px rgba(0,0,0,0.7))",
           }}
@@ -330,8 +349,19 @@ const Cosmos = () => {
         </h2>
         <div ref={planetCtaRef} className="pointer-events-none mt-6">
           <CTAGroup>
-            <CTAButton to="/projects" label="See our works →" variant="solid" />
-            <CTAButton to="/contact" label="Contact" variant="outline" />
+            <CTAButton
+              to="/projects"
+              label="See our works →"
+              variant="cyan"
+              size="lg"
+            />
+            <CTAButton
+              to="/contact"
+              label="Contact"
+              hoverLabel="Contact us"
+              variant="glow"
+              size="lg"
+            />
           </CTAGroup>
         </div>
       </div>
