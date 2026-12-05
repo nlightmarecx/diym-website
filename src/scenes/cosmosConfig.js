@@ -6,21 +6,10 @@
 //  Speeds are in radians per second (6.28 = one full turn per second).
 // =============================================================================
 
-// ---- Donut (the big ring around the box) ------------------------------------
-// The ring is a donut: baked dough, pink icing on top, and sprinkles.
-export const DONUT_DOUGH_COLOR = "#c98a4b"; // warm baked brown
-export const ICING_COLOR = "#f5a3c7"; // pink
-export const SPRINKLE_COLORS = [
-  "#ffffff",
-  "#ffd23f",
-  "#3fc1ff",
-  "#ff5e7e",
-  "#7ee081",
-  "#b388ff",
-];
-export const SPRINKLE_COUNT = 420; // how many sprinkles on the icing
-export const TORUS_ROUGHNESS = 0.75; // dough: 0 = glossy, 1 = fully matte
-export const TORUS_METALNESS = 0; // dough: 0 = plastic, 1 = metal
+// ---- Torus (the big ring around the box) ------------------------------------
+export const TORUS_COLOR = "#2b3445"; // deep blue-grey
+export const TORUS_ROUGHNESS = 0.8; // 0 = glossy, 1 = fully matte
+export const TORUS_METALNESS = 0.2; // 0 = plastic, 1 = metal
 export const TORUS_RADIUS = 10; // distance from the centre to the middle of the tube
 export const TORUS_TUBE = 2.4; // thickness of the tube
 // How fast the torus tumbles around each axis. Bigger = faster; 0 = no spin
@@ -40,7 +29,7 @@ export const CUBE_EDGE_COLOR = "#000000";
 export const CUBE_EMISSIVE = 0.6;
 // Idle spin, in radians per second. It fades in once you start scrolling and
 // the box settles face-on again when you scroll back to the top.
-export const CUBE_SPIN_SPEED = { x: 0.15, y: 0.35 };
+export const CUBE_SPIN_SPEED = { x: 0.2, y: 0.35 };
 
 // ---- Grassy planet (with one rose) ------------------------------------------
 // [x, y, z]: negative x is left, larger z is further back along the camera path.
@@ -50,7 +39,7 @@ export const PLANET_POSITION = [-87, 8, 49];
 export const PLANET_RADIUS = 30;
 // Spin around the rose's axis (radians per second), so the rose stays in view.
 export const PLANET_SPIN_SPEED = 0.05;
-export const PLANET_SOIL_COLOR = "#2d5a17"; // the ground under the grass
+export const PLANET_SOIL_COLOR = "#304333"; // the ground under the grass
 // How lumpy the planet is (0 = perfect sphere, 0.15 = very bumpy), and how
 // many craters it has. The top, where the rose and prince stand, stays smooth.
 export const PLANET_BUMPINESS = 0.14;
@@ -60,8 +49,8 @@ export const PLANET_CRATERS = 7;
 export const GRASS_COUNT = 32000;
 export const GRASS_COUNT_LOW = 7000; // used on phones and slower computers
 export const GRASS_HEIGHT = [0.9, 2.1]; // [shortest, tallest] blade
-export const GRASS_COLOR_ROOT = "#1f4d12"; // deep green at the bottom
-export const GRASS_COLOR_TIP = "#4f9a2a"; // lighter green at the tip
+export const GRASS_COLOR_ROOT = "#4d1212"; // deep green at the bottom
+export const GRASS_COLOR_TIP = "#095107"; // lighter green at the tip
 export const GRASS_WIND = 1; // 0 = still, 1 = gentle breeze, 2 = windy
 // Patchy grass: bigger GRASS_PATCH_SCALE = smaller, more numerous patches;
 // GRASS_DENSITY_VARIATION 0 = even everywhere, 1 = very patchy;
