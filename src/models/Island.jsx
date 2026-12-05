@@ -10,43 +10,11 @@
  */
 
 import { a } from "@react-spring/three";
-import { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 
 import islandScene from "../assets/3d/island.glb";
-import ChessterosKing from "./ChessterosKing";
-
-// DIYB: the small house is cut out of the island's merged mesh (everything
-// inside this box, in the model's own coordinates) and the Chess King stands
-// in its place.
-const SMALL_HOUSE_BOX = { center: [-4.2, 6.3, -20.8], size: [10, 10.6, 10] };
-
-function withoutBox(geometry, { center, size }) {
-  const box = new THREE.Box3().setFromCenterAndSize(
-    new THREE.Vector3(...center),
-    new THREE.Vector3(...size),
-  );
-  const pos = geometry.attributes.position;
-  const c = new THREE.Vector3();
-  const v = new THREE.Vector3();
-  const inside = (a, b, d) => {
-    c.set(0, 0, 0);
-    for (const i of [a, b, d]) c.add(v.fromBufferAttribute(pos, i));
-    return box.containsPoint(c.multiplyScalar(1 / 3));
-  };
-  const out = geometry.clone();
-  if (geometry.index) {
-    const idx = geometry.index.array;
-    const keep = [];
-    for (let t = 0; t < idx.length; t += 3) {
-      if (!inside(idx[t], idx[t + 1], idx[t + 2])) keep.push(idx[t], idx[t + 1], idx[t + 2]);
-    }
-    out.setIndex(keep);
-  }
-  return out;
-}
 
 export function Island({
   isRotating,
@@ -59,10 +27,6 @@ export function Island({
   // Get access to the Three.js renderer and viewport
   const { gl, viewport } = useThree();
   const { nodes, materials } = useGLTF(islandScene);
-  const rocksGeometry = useMemo(
-    () => withoutBox(nodes.pCube11_rocks1_0.geometry, SMALL_HOUSE_BOX),
-    [nodes],
-  );
 
   // Use a ref for the last mouse x position
   const lastX = useRef(0);
@@ -76,8 +40,7 @@ export function Island({
 
   // Handle pointer (mouse or touch) down event
   const handlePointerDown = (event) => {
-    // DIYB: no stopPropagation, so the 3D scene (Chess King hover/click) gets
-    // pointer events too.
+    event.stopPropagation();
     event.preventDefault();
     setIsRotating(true);
 
@@ -90,16 +53,14 @@ export function Island({
 
   // Handle pointer (mouse or touch) up event
   const handlePointerUp = (event) => {
-    // DIYB: no stopPropagation, so the 3D scene (Chess King hover/click) gets
-    // pointer events too.
+    event.stopPropagation();
     event.preventDefault();
     setIsRotating(false);
   };
 
   // Handle pointer (mouse or touch) move event
   const handlePointerMove = (event) => {
-    // DIYB: no stopPropagation, so the 3D scene (Chess King hover/click) gets
-    // pointer events too.
+    event.stopPropagation();
     event.preventDefault();
     if (isRotating) {
       // If rotation is enabled, calculate the change in clientX position
@@ -299,14 +260,9 @@ export function Island({
         geometry={nodes.polySurface949_tree_body_0.geometry}
         material={materials.PaletteMaterial001}
       />
-      <mesh geometry={rocksGeometry} material={materials.PaletteMaterial001} />
-      <ChessterosKing
-        position={[
-          SMALL_HOUSE_BOX.center[0],
-          SMALL_HOUSE_BOX.center[1] - SMALL_HOUSE_BOX.size[1] / 2,
-          SMALL_HOUSE_BOX.center[2],
-        ]}
-        height={11}
+      <mesh
+        geometry={nodes.pCube11_rocks1_0.geometry}
+        material={materials.PaletteMaterial001}
       />
     </a.group>
   );
