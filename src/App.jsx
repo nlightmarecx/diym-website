@@ -1,45 +1,50 @@
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  BrowserRouter as Router,
+  Routes,
+} from "react-router-dom";
 
-import { Footer, Navbar } from "./components";
-import { About, Contact, Cosmos, Home, Projects } from "./pages";
+import DoorTransition from "./components/DoorTransition";
+import Navbar from "./components/Navbar";
+import { Contact, Government, Projects, Services, Studio } from "./pages";
 
-const App = () => {
-  return (
-    <main className="bg-slate-300/20">
-      <Router basename={import.meta.env.BASE_URL}>
+// The two 3D pages load their heavy code only when someone opens them, so
+// Government and the other text pages stay light.
+const Cosmos = lazy(() => import("./pages/Cosmos"));
+const Island = lazy(() => import("./pages/Home"));
+
+const WithNav = () => (
+  <>
+    <Navbar />
+    <Outlet />
+  </>
+);
+
+const App = () => (
+  <main>
+    <Router basename={import.meta.env.BASE_URL}>
+      <Suspense fallback={<div className="min-h-screen bg-black" />}>
         <Routes>
-          {/* New: the DIYB cosmic intro is the landing page. */}
+          {/* The landing page hides and shows the nav bar by itself. */}
           <Route path="/" element={<Cosmos />} />
-
-          {/* Adrian Hajdin's portfolio, unchanged; his Home is now /island. */}
-          <Route
-            path="/*"
-            element={
-              <>
-                <Navbar />
-                <Routes>
-                  <Route path="/island" element={<Home />} />
-                  <Route
-                    path="/*"
-                    element={
-                      <>
-                        <Routes>
-                          <Route path="/about" element={<About />} />
-                          <Route path="/projects" element={<Projects />} />
-                          <Route path="/contact" element={<Contact />} />
-                        </Routes>
-                        <Footer />
-                      </>
-                    }
-                  />
-                </Routes>
-              </>
-            }
-          />
+          <Route element={<WithNav />}>
+            <Route path="/studio" element={<Studio />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/government" element={<Government />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/island" element={<Island />} />
+          </Route>
+          <Route path="/about" element={<Navigate to="/studio" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
-    </main>
-  );
-};
+      </Suspense>
+      <DoorTransition />
+    </Router>
+  </main>
+);
 
 export default App;

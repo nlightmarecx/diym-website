@@ -40,7 +40,7 @@ export default [
     files: [
       "src/components/**",
       "src/models/**",
-      "src/pages/{About,Contact,Home,Island,Projects}.jsx",
+      "src/pages/{Contact,Home}.jsx",
     ],
     rules: {
       "no-unused-vars": "off",

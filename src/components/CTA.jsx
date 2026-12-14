@@ -97,7 +97,7 @@ export const CTAButton = ({
       <Link
         to={to}
         aria-label={swap ? hoverLabel : undefined}
-        className={`contact-send group inline-flex items-center justify-center whitespace-nowrap rounded font-poppins font-bold ${
+        className={`contact-send group inline-flex max-w-full items-center justify-center rounded py-2 text-center sm:whitespace-nowrap font-poppins font-bold ${
           size === "lg"
             ? "min-h-[46px] px-5 text-base sm:min-h-[52px] sm:px-7 sm:text-lg"
             : "min-h-[44px] px-6 text-base"

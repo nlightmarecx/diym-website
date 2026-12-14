@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
+import { Title } from "../components/Reveal";
 import SocialIcons from "../components/SocialIcons";
+import SpacePage from "../components/SpacePage";
+import { COMPANY_LINKEDIN_URL as LINKEDIN } from "../constants";
+import { NEEDS } from "../constants/studio";
 
 // Contact form, styled after Luka's "Sign-Up Form" (The Odin Project):
 // a dark card with a glowing cyan border, fieldsets with cyan legends and a
@@ -13,7 +18,6 @@ import SocialIcons from "../components/SocialIcons";
 // being set up and can't be submitted.
 
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
-const LINKEDIN = "https://www.linkedin.com/company/103666551";
 
 const inputClass =
   "mt-1.5 w-full rounded-[3px] border border-cyan-400/30 bg-transparent px-3 py-2.5 font-medium text-white placeholder:text-white/[0.35] focus:border-cyan-300/80 focus:outline-none focus:ring-1 focus:ring-cyan-300/50";
@@ -33,6 +37,15 @@ const Fieldset = ({ legend, children }) => (
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  // What the visitor needs; a link like /contact?need=workshop preselects one.
+  const [params] = useSearchParams();
+  const [needs, setNeeds] = useState(() =>
+    NEEDS.filter((n) => n.id === params.get("need")).map((n) => n.id),
+  );
+  const toggleNeed = (id) =>
+    setNeeds((list) =>
+      list.includes(id) ? list.filter((n) => n !== id) : [...list, id],
+    );
   const [honeypot, setHoneypot] = useState(false);
   // idle | sending | sent | error
   const [status, setStatus] = useState("idle");
@@ -60,6 +73,10 @@ const Contact = () => {
           access_key: WEB3FORMS_KEY,
           name: form.name,
           email: form.email,
+          needs:
+            NEEDS.filter((n) => needs.includes(n.id))
+              .map((n) => n.label)
+              .join(", ") || "Not chosen",
           message: form.message,
           subject: "New message from doorinsideyourbrain.com",
           from_name: "DIYB website",
@@ -70,32 +87,23 @@ const Contact = () => {
       if (!res.ok || data.success === false) throw new Error(data.message);
       setStatus("sent");
       setForm({ name: "", email: "", message: "" });
+      setNeeds([]);
     } catch {
       setStatus("error");
     }
   };
 
   return (
-    <section
-      className="relative min-h-screen bg-black bg-cover bg-center px-5 sm:bg-fixed pb-16 pt-28 font-poppins text-white sm:px-10"
-      style={{
-        backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url(${import.meta.env.BASE_URL}space-background.jpg)`,
-      }}
-    >
-      <div className="mx-auto max-w-3xl">
-        <div className="flex flex-col-reverse items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="text-center sm:text-left">
-            <h1
-              className="text-4xl font-bold sm:text-5xl"
-              style={{ textShadow: "0 0 1px cyan, 0 0 22px royalblue" }}
-            >
-              Let&apos;s create something
-            </h1>
-            <p className="mt-2 text-sm uppercase tracking-[0.2em] text-cyan-300/80">
-              Door Inside Your Brain Studio
-            </p>
-          </div>
-          <SocialIcons className="sm:pt-3" size={20} />
+    <SpacePage title="Contact">
+      <div className="page-x mx-auto !max-w-4xl">
+        <Title as="h1" className="text-4xl font-bold sm:text-6xl">
+          Let’s create something
+        </Title>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-5">
+          <p className="text-lg text-white/[0.85]">
+            We reply within 2 working days.
+          </p>
+          <SocialIcons size={22} />
         </div>
 
         <div className="mt-10 rounded-lg border-2 border-[rgba(0,255,255,0.65)] bg-black/40 p-4 shadow-[0_0_7.5px_4px_royalblue] backdrop-blur-[2px] sm:p-6">
@@ -123,6 +131,26 @@ const Contact = () => {
             </div>
           ) : (
             <form onSubmit={onSubmit}>
+              <Fieldset legend="What do you need?">
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {NEEDS.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      aria-pressed={needs.includes(n.id)}
+                      onClick={() => toggleNeed(n.id)}
+                      className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors ${
+                        needs.includes(n.id)
+                          ? "border-cyan-300 bg-cyan-300 text-black"
+                          : "border-cyan-400/40 text-white hover:border-cyan-300"
+                      }`}
+                    >
+                      {n.label}
+                    </button>
+                  ))}
+                </div>
+              </Fieldset>
+
               <Fieldset legend="About you">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm text-white/[0.85]">
@@ -212,7 +240,7 @@ const Contact = () => {
           )}
         </div>
       </div>
-    </section>
+    </SpacePage>
   );
 };
 

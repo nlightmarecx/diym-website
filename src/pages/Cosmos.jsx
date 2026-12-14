@@ -1,16 +1,16 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import { CTA, Loader } from "../components";
+import { CTA, Loader, Navbar } from "../components";
 import { CTAButton, CTAGroup } from "../components/CTA";
 import { VISITOR_NAME_KEY } from "../constants/social";
+import { findAudience } from "../constants/studio";
+import { saveAudience } from "../hooks/useAudience";
 import SocialIcons from "../components/SocialIcons";
 import CosmosIntro from "../scenes/CosmosIntro";
-import ShowcaseView from "../scenes/Showcase";
 import {
   CUBE_EDGE_COLOR,
-  SHOWCASE_ITEMS,
   GATE_PLACEHOLDER_INTERVAL_MS,
   GATE_PLACEHOLDERS,
   SCROLL_PAGES,
@@ -20,7 +20,7 @@ import {
 // the scroll, hidden in the middle of the journey, and shown again at the end.
 const OVERLAY_FADE_AT = 0.15;
 const OVERLAY_RETURN_AT = 0.9;
-// "Expand / Your / World" fades in over the planet between these two points.
+// The studio line fades in word by word over the planet between these two points.
 const PLANET_TEXT_FROM = 0.68;
 const PLANET_TEXT_TO = 0.88;
 
@@ -33,6 +33,35 @@ const gradientText = (gradient) => ({
   WebkitBoxDecorationBreak: "clone",
   boxDecorationBreak: "clone",
 });
+
+// The headline over the planet, line by line. Each line runs through its own
+// gradient; every word shows its slice of it, because the words move separately.
+const COOL = "linear-gradient(90deg, #5ad1e6, #8fe388)";
+const WARM = "linear-gradient(90deg, #ff6a4d, #e0412b, #a8231a)";
+const HEADLINE_LINES = [
+  ["We Help You Design", COOL],
+  ["and Build Your Own", COOL],
+  ["Production Line", WARM],
+];
+let wordCount = 0;
+const HEADLINE = HEADLINE_LINES.map(([text, gradient]) => {
+  let start = 0;
+  return text.split(" ").map((word) => {
+    const share = word.length / text.length;
+    const from = start / text.length;
+    start += word.length + 1;
+    return {
+      word,
+      i: wordCount++,
+      style: {
+        ...gradientText(gradient),
+        backgroundSize: `${100 / share}% 100%`,
+        backgroundPosition: `${share < 1 ? (from / (1 - share)) * 100 : 0}% 0`,
+      },
+    };
+  });
+});
+const HEADLINE_WORDS = wordCount;
 
 function usePrefersReducedMotion() {
   const query = "(prefers-reduced-motion: reduce)";
@@ -99,13 +128,19 @@ function VisitorGate({ reducedMotion }) {
     e.preventDefault();
     // An empty box is fine: the visitor goes in without a name.
     const trimmed = name.trim();
+    // "A school" or "government agency" leads to the page that fits them;
+    // anyone else goes to the island, which greets them by name.
+    const audience = findAudience(trimmed);
+    saveAudience(audience);
     try {
-      if (trimmed) window.sessionStorage.setItem(VISITOR_NAME_KEY, trimmed);
+      if (trimmed && !audience)
+        window.sessionStorage.setItem(VISITOR_NAME_KEY, trimmed);
       else window.sessionStorage.removeItem(VISITOR_NAME_KEY);
     } catch {
       // Storage can be blocked (private mode); the gate still works.
     }
-    navigate("/island");
+    if (!audience) navigate("/island");
+    else navigate(audience === "government" ? "/government" : "/services");
   };
 
   return (
@@ -181,10 +216,6 @@ const Cosmos = () => {
   const progressRef = useRef(0);
   const planetTextRef = useRef(null);
   const planetCtaRef = useRef(null);
-  const showcaseRef = useRef(null);
-  // Which showcase entry the card shows (-1 = card off screen). Only that
-  // entry's 3D view renders.
-  const [showcaseIndex, setShowcaseIndex] = useState(-1);
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [atStart, setAtStart] = useState(true);
@@ -200,25 +231,6 @@ const Cosmos = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? window.scrollY / max : 0;
       progressRef.current = Math.min(1, Math.max(0, p));
-      // Mid-journey card: fades in at the first entry, fades out after the
-      // last, and switches its content straight between entries.
-      const first = SHOWCASE_ITEMS[0];
-      const last = SHOWCASE_ITEMS[SHOWCASE_ITEMS.length - 1];
-      if (showcaseRef.current) {
-        const fadeIn = Math.min(1, Math.max(0, (p - first.from) / 0.035));
-        const fadeOut = Math.min(1, Math.max(0, (last.to - p) / 0.035));
-        const v = Math.min(fadeIn, fadeOut);
-        showcaseRef.current.style.opacity = String(v * v * (3 - 2 * v));
-        showcaseRef.current.style.transform = `translate(-50%, calc(-50% + ${(1 - v) * 16}px))`;
-      }
-      let index = -1;
-      if (p > first.from - 0.02 && p < last.to + 0.02) {
-        index = 0;
-        SHOWCASE_ITEMS.forEach(({ from }, i) => {
-          if (p >= from) index = i;
-        });
-      }
-      setShowcaseIndex(index);
       if (planetTextRef.current) {
         const t = Math.min(
           1,
@@ -227,11 +239,12 @@ const Cosmos = () => {
             (p - PLANET_TEXT_FROM) / (PLANET_TEXT_TO - PLANET_TEXT_FROM),
           ),
         );
-        planetTextRef.current.style.opacity = String(t * t * (3 - 2 * t));
-        planetTextRef.current.style.transform = `translateY(${(1 - t) * 24}px)`;
-        // The button only takes clicks once the block is mostly visible.
+        planetTextRef.current.style.setProperty("--t", t);
+        // The button fades in once most of the words are there.
         if (planetCtaRef.current) {
-          planetCtaRef.current.style.pointerEvents = t > 0.6 ? "auto" : "none";
+          const shown = t > 0.75;
+          planetCtaRef.current.style.opacity = shown ? 1 : 0;
+          planetCtaRef.current.style.visibility = shown ? "visible" : "hidden";
         }
       }
       setOverlayVisible(p < OVERLAY_FADE_AT || p > OVERLAY_RETURN_AT);
@@ -282,96 +295,53 @@ const Cosmos = () => {
         }}
       />
 
-      {/* Mid-journey showcase: one card in the Contact page's style, holding
-          the text and the object (object first on phones). Its content
-          switches straight from one entry to the next. All entries sit in the
-          same grid cell, so the card keeps one size and never jumps. */}
-      <div
-        ref={showcaseRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(920px,90vw)]"
-        style={{ opacity: 0, transform: "translate(-50%, -50%)" }}
-      >
-        <div className="grid rounded-lg border-2 border-[rgba(0,255,255,0.65)] bg-black/60 p-5 shadow-[0_0_7.5px_4px_royalblue] backdrop-blur-sm sm:p-8">
-          {SHOWCASE_ITEMS.map((item, i) => {
-            const current = i === Math.max(0, showcaseIndex);
-            return (
-              <div
-                key={item.title}
-                className={`flex flex-col items-center gap-2 [grid-area:1/1] sm:flex-row-reverse sm:gap-6 ${
-                  current ? "visible" : "invisible"
-                }`}
-              >
-                <div className="h-[230px] w-full sm:h-[340px] sm:w-[44%]">
-                  <ShowcaseView
-                    item={item}
-                    active={showcaseIndex === i}
-                    reducedMotion={reducedMotion}
-                  />
-                </div>
-                <h2
-                  className="text-center font-display font-extrabold leading-[1.12] text-white sm:flex-1 sm:text-left"
-                  style={{
-                    fontSize: "clamp(1.4rem, 3vw, 2.8rem)",
-                    textShadow: "0 0 1px cyan, 0 0 18px royalblue",
-                  }}
-                >
-                  {item.title}
-                </h2>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Headline over the planet, fading in as it comes into view. Only the
-          button takes clicks; the rest lets the pointer through. */}
+      {/* The studio line over the planet. Each word fades in as the visitor
+          scrolls. Only the button takes clicks. */}
       <div
         ref={planetTextRef}
-        className="pointer-events-none fixed left-[6vw] right-[6vw] top-[13vh] z-10 sm:left-[11vw] sm:right-auto sm:top-[21vh]"
-        style={{ opacity: 0 }}
+        className="scrub pointer-events-none fixed inset-x-[6vw] top-[17vh] z-10 text-center sm:top-[26vh]"
       >
-        <p
-          className="font-poppins text-[1rem] font-medium uppercase tracking-[0.25em] text-white/80 sm:text-[1.3rem]"
-          style={{ textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}
-        >
-          Expand Your World
-        </p>
-        <h2
-          className="mt-3 max-w-[22ch] font-display font-extrabold leading-[1.1]"
+        <h1
+          className="whitespace-nowrap text-[clamp(1.7rem,4.6vw,4.5rem)] font-bold leading-[1.12]"
           style={{
-            fontSize: "clamp(1.7rem, 3.4vw, 3.5rem)",
+            "--n": HEADLINE_WORDS + 1,
             filter:
               "drop-shadow(0 3px 10px rgba(0,0,0,0.65)) drop-shadow(0 1px 2px rgba(0,0,0,0.7))",
           }}
         >
-          <span
-            style={gradientText("linear-gradient(90deg, #5ad1e6, #8fe388)")}
-          >
-            Commission Mold Designs, And Create Your Own
-          </span>{" "}
-          <span
-            style={gradientText(
-              "linear-gradient(90deg, #ff6a4d, #e0412b, #a8231a)",
-            )}
-          >
-            Production Line
-          </span>
-        </h2>
-        <div ref={planetCtaRef} className="pointer-events-none mt-6">
+          <span className="sr-only">Door Inside Your Brain Studio. </span>
+          {HEADLINE.map((line) => (
+            <span key={line[0].word} className="block">
+              {line.map(({ word, i, style }) => (
+                <span key={word}>
+                  <span className="w" style={{ "--i": i }}>
+                    <i style={style}>{word}</i>
+                  </span>{" "}
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <div
+          ref={planetCtaRef}
+          className="pointer-events-auto mx-auto mt-6 w-fit transition-[opacity,visibility] duration-700"
+          style={{ opacity: 0, visibility: "hidden" }}
+        >
           <CTAGroup>
             <CTAButton
-              to="/projects"
-              label="See our works →"
-              variant="cyan"
-              size="lg"
-            />
-            <CTAButton
-              to="/contact"
-              label="Contact"
-              hoverLabel="Contact us"
+              to="/services"
+              label={
+                <span>
+                  Open the{" "}
+                  <strong className="font-bold">Doors Inside Your Mind</strong>
+                </span>
+              }
+              hoverLabel="See our services"
               variant="glow"
               size="lg"
+              autoSwap
+              restMs={6000}
+              altMs={6000}
             />
           </CTAGroup>
         </div>
@@ -401,32 +371,7 @@ const Cosmos = () => {
         />
       </div>
 
-      {/* Minimal overlay on top of the scene. */}
-      <header
-        className={`fixed inset-x-0 top-0 z-20 flex items-start justify-between px-5 py-4 sm:px-8 sm:py-6 ${fade}`}
-      >
-        <Link to="/" className="leading-tight" aria-label="DIYB home">
-          <span className="block text-lg font-semibold tracking-[0.2em]">
-            DIYB
-          </span>
-          <span className="block text-[10px] uppercase tracking-[0.18em] text-white/60 sm:text-[11px]">
-            Door Inside Your Brain Studio
-          </span>
-        </Link>
-        <nav className="flex gap-3 pt-1 text-xs text-white/70 sm:gap-4 sm:text-sm">
-          <Link to="/about" className="hover:text-white">
-            About
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/projects" className="hover:text-white">
-            Projects
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/contact" className="hover:text-white">
-            Contact
-          </Link>
-        </nav>
-      </header>
+      <Navbar hidden={!overlayVisible} />
 
       <div
         className={`fixed bottom-5 right-5 z-20 sm:bottom-6 sm:right-8 ${fade}`}

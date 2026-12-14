@@ -34,7 +34,7 @@ export default {
       },
       fontFamily: {
         worksans: ["Work Sans", "sans-serif"],
-        poppins: ['Poppins', "sans-serif"],
+        poppins: ['Poppins', '"Noto Sans Georgian"', "sans-serif"],
         display: ['"Playfair Display"', "Georgia", "serif"]
       },
       boxShadow: {

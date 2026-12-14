@@ -1,7 +1,8 @@
-import Home from "./Home";
-import About from "./About";
-import Projects from "./Projects";
+// The 3D pages (Cosmos and Home) are loaded on demand in App.jsx.
 import Contact from "./Contact";
-import Cosmos from "./Cosmos";
+import Government from "./Government";
+import Projects from "./Projects";
+import Services from "./Services";
+import Studio from "./Studio";
 
-export { Home, About, Projects, Contact, Cosmos };
+export { Contact, Government, Projects, Services, Studio };

@@ -1,34 +1,15 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import { socialLinks } from "../constants";
+import SocialIcons from "./SocialIcons";
 
-const Footer = () => {
-  // DIYB: the dark contact and projects pages have their own social icons
-  // and no footer.
-  if (/\/(contact|projects)$/.test(useLocation().pathname)) return null;
-  return (
-    <footer className='footer font-poppins'>
-      <hr className='border-slate-200' />
-
-      <div className='footer-container'>
-        <p>
-          © 2026 <strong>DIYB Studio</strong> · Luka Bagdavadze
-        </p>
-
-        <div className='flex gap-3 justify-center items-center'>
-          {socialLinks.map((link) => (
-            <Link key={link.name} to={link.link} target='_blank'>
-              <img
-                src={link.iconUrl}
-                alt={link.name}
-                className='w-6 h-6 object-contain'
-              />
-            </Link>
-          ))}
-        </div>
-      </div>
-    </footer>
-  );
-};
+const Footer = () => (
+  <footer className="page-x flex flex-wrap items-center justify-between gap-6 pb-10 pt-6 text-sm text-white/70">
+    <p>© 2026 DIYB Studio, Tbilisi</p>
+    <Link to="/island" className="transition-colors hover:text-cyan-300">
+      Visit the island
+    </Link>
+    <SocialIcons />
+  </footer>
+);
 
 export default Footer;

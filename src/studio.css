@@ -1,0 +1,660 @@
+/* Styles for the DIYB studio pages: Studio, Services, Projects, Government and
+   Contact, plus the nav bar and the page-change door. */
+
+.page-x {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .page-x {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* The Contact page's blue glow, as a filter so masked words keep it. */
+.glow-text {
+  filter: drop-shadow(0 0 14px rgba(65, 105, 225, 0.85));
+}
+
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 4px;
+}
+
+/* ---- Nav bar ---- */
+.nav-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.96) 62%, transparent);
+}
+.nav-link {
+  background: linear-gradient(currentColor, currentColor) no-repeat left 82% / 0
+    2px;
+  transition: background-size 0.3s;
+}
+.nav-link:hover,
+.nav-link.active {
+  background-size: 100% 2px;
+}
+.nav-link.active {
+  color: #67e8f9;
+}
+.burger,
+.burger::before,
+.burger::after {
+  display: block;
+  width: 26px;
+  height: 2px;
+  background: currentColor;
+  transition:
+    transform 0.3s,
+    background-color 0.2s;
+}
+.burger {
+  position: relative;
+}
+.burger::before,
+.burger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+.burger::before {
+  transform: translateY(-8px);
+}
+.burger::after {
+  transform: translateY(8px);
+}
+.burger.is-open {
+  background: transparent;
+}
+.burger.is-open::before {
+  background: #fff;
+  transform: rotate(45deg);
+}
+.burger.is-open::after {
+  background: #fff;
+  transform: rotate(-45deg);
+}
+.menu-door {
+  animation: menu-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---- Reveals ---- */
+.unmask .w,
+.scrub .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.06em 0.04em 0.16em;
+  margin: -0.06em -0.04em -0.16em;
+}
+.unmask .w > i,
+.scrub .w > i {
+  display: inline-block;
+  font-style: normal;
+}
+.unmask .w > i {
+  transform: translateY(130%) rotate(7deg);
+  transform-origin: left bottom;
+  transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i) * 45ms);
+}
+.unmask.on .w > i {
+  transform: none;
+}
+/* Landing: driven by the scroll position --t (0 to 1), not by time. */
+.scrub .w > i {
+  opacity: clamp(0, calc((var(--t, 0) * var(--n, 6) - var(--i)) / 1.6), 1);
+}
+.wipe > div {
+  clip-path: inset(-10px 100% -10px -10px);
+  transform: translateY(20px);
+  transition:
+    clip-path 1s cubic-bezier(0.3, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.wipe.on > div {
+  clip-path: inset(-30px);
+  transform: none;
+}
+
+/* ---- Page change: a door swings open ---- */
+.door-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  perspective: 1800px;
+  pointer-events: none;
+  animation: door-gone 0s 0.9s forwards;
+}
+.door-transition > div {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background:
+    radial-gradient(
+      circle at calc(100% - 46px) 52%,
+      #67e8f9 0 7px,
+      transparent 8px
+    ),
+    linear-gradient(100deg, #030406, #10141d);
+  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.6);
+  animation: door-swing 0.85s cubic-bezier(0.6, 0, 0.25, 1) forwards;
+}
+@keyframes door-swing {
+  to {
+    transform: rotateY(89deg);
+  }
+}
+@keyframes door-gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---- Service doors ---- */
+.door > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: left;
+  outline-offset: 8px;
+}
+.door-frame {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 92px;
+  height: 148px;
+  perspective: 900px;
+}
+.door-room {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #05070b;
+  background: radial-gradient(
+    ellipse at 50% 75%,
+    #fff,
+    var(--door) 45%,
+    color-mix(in srgb, var(--door) 35%, #000) 100%
+  );
+}
+.door-room svg {
+  width: 46%;
+  height: auto;
+  transform: scale(0.5);
+  transition: transform 0.7s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1.5fr 1fr;
+  gap: 7%;
+  padding: 12%;
+  background: linear-gradient(105deg, #05070b, #171c27);
+  box-shadow: inset 0 0 0 2px var(--door);
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.door-leaf > span {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--door) 45%, transparent);
+}
+.door-leaf::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  top: 54%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--door);
+}
+/* Light that falls out over the floor. */
+.door-spill {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 100%;
+  height: 44%;
+  background: linear-gradient(var(--door), transparent);
+  clip-path: polygon(19% 0, 81% 0, 100% 100%, 0 100%);
+  transform: scaleY(0);
+  transform-origin: top;
+  opacity: 0.35;
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.door > button:hover .door-leaf {
+  transform: rotateY(-22deg);
+}
+.door.is-open > button .door-leaf {
+  transform: rotateY(-72deg);
+}
+.door.is-open .door-spill,
+.door.is-open .door-room svg {
+  transform: none;
+}
+.door-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.door-label strong {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.door-label span {
+  color: rgba(255, 255, 255, 0.8);
+}
+.doors {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.door-content {
+  animation: from-door 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes from-door {
+  from {
+    clip-path: inset(0 calc(100% - var(--from)) 100% var(--from));
+    transform: translateY(-40px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  .door-spill {
+    display: none;
+  }
+  .door-content {
+    --from: 0% !important;
+  }
+}
+@media (min-width: 768px) {
+  .doors {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: clamp(1.2rem, 3.2vw, 3.2rem);
+  }
+  .door {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .door.is-first {
+    flex-grow: 1.35;
+  }
+  .door > button {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+  }
+  .door-frame {
+    width: 100%;
+    height: clamp(210px, 38vh, 350px);
+  }
+  .door.is-first .door-frame {
+    height: clamp(260px, 46vh, 430px);
+  }
+  .door-label {
+    min-height: 6.5rem;
+  }
+}
+
+/* ---- Studio ---- */
+.hello-door {
+  display: block;
+  width: min(370px, 78vw);
+  text-align: center;
+}
+/* The crop leaves out the caption that is burned into the video's poster. */
+.hello-door > span:first-child {
+  display: block;
+  aspect-ratio: 9 / 10.5;
+  overflow: hidden;
+  border-radius: 200px 200px 0 0;
+  box-shadow: 0 0 60px rgba(34, 211, 238, 0.35);
+}
+.hello-door img {
+  width: 100%;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hello-door:hover img {
+  transform: scale(1.06) rotate(-1.5deg);
+}
+
+.steps {
+  --dot: 18px;
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 3rem;
+  padding-left: 3rem;
+}
+.steps::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1.5px);
+  top: 8px;
+  bottom: 48px;
+  width: 3px;
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+  background: linear-gradient(#22d3ee, #8fe388, #f8574a);
+  box-shadow: 0 0 16px #22d3ee;
+}
+.steps li {
+  position: relative;
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  left: -3rem;
+  top: 5px;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: #1b2433;
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s,
+    scale 0.5s;
+}
+.steps li.on::before {
+  background: #fff;
+  scale: 1.15;
+  box-shadow: 0 0 20px 5px #22d3ee;
+}
+.steps li > * {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.steps li.on > * {
+  clip-path: inset(0 -10px 0 0);
+}
+@media (min-width: 1024px) {
+  .steps {
+    grid-template-columns: repeat(5, 1fr);
+    padding: 3.5rem 0 0;
+  }
+  .steps::before {
+    left: 0;
+    right: calc(20% - 2rem);
+    top: calc(var(--dot) / 2 + 3.5px);
+    bottom: auto;
+    width: auto;
+    height: 3px;
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    background: linear-gradient(90deg, #22d3ee, #8fe388, #f8574a);
+  }
+  .steps li::before {
+    left: 0;
+    top: calc(5px - 3.5rem);
+  }
+}
+
+/* A cured drop of translucent resin. */
+.resin {
+  display: block;
+  margin-bottom: 0.75rem;
+  aspect-ratio: 1 / 1.25;
+  border-radius: 50% 50% 48% 48% / 62% 62% 38% 38%;
+  background:
+    radial-gradient(
+      ellipse at 32% 30%,
+      rgba(255, 255, 255, 0.85),
+      transparent 22%
+    ),
+    radial-gradient(
+      ellipse at 65% 85%,
+      rgba(255, 255, 255, 0.4),
+      transparent 45%
+    ),
+    var(--resin);
+  box-shadow:
+    inset -8px -12px 26px rgba(0, 0, 0, 0.35),
+    0 18px 34px -10px var(--resin);
+}
+
+/* ---- Film strip ---- */
+.film-holes {
+  flex: none;
+  height: 12px;
+  margin-block: 8px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    90deg,
+    #cfe9f2 0 14px,
+    transparent 14px 34px
+  );
+}
+.film-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05070b;
+  opacity: 0.5;
+  transition:
+    opacity 0.4s,
+    box-shadow 0.4s;
+}
+.film-frame:hover {
+  opacity: 0.85;
+}
+.film-frame.is-active {
+  opacity: 1;
+  box-shadow: 0 0 70px rgba(34, 211, 238, 0.28);
+}
+.caption > * {
+  animation: caption-in 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes caption-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(26px);
+  }
+  to {
+    clip-path: inset(-30px);
+    transform: none;
+  }
+}
+.nfc path {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 9;
+  stroke-linecap: round;
+  animation: nfc-call 2.4s calc(var(--i) * 0.22s) infinite;
+}
+.nfc circle {
+  fill: #f8574a;
+}
+@keyframes nfc-call {
+  0%,
+  70%,
+  100% {
+    opacity: 0.15;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* ---- Sample document pages (drawn in HTML, sized by the page's width) ---- */
+.sheet {
+  aspect-ratio: 1 / 1.414;
+  container-type: inline-size;
+  background: #f6f4ee;
+  color: #182230;
+  text-align: left;
+}
+.sheet > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+  height: 100%;
+  padding: 9cqw;
+  font-size: 5.2cqw;
+  line-height: 1.4;
+}
+.sheet b {
+  display: block;
+  font-weight: 600;
+}
+.sheet-cover {
+  background: linear-gradient(155deg, #123c4a 60%, #1d6a72 60%);
+  color: #f6f4ee;
+}
+.sheet-cover > div {
+  justify-content: space-between;
+}
+.sheet-mark {
+  width: 22cqw;
+  color: #8fe388;
+}
+.sheet-title {
+  margin-bottom: 3cqw;
+  font-size: 12.5cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.sheet-head {
+  font-size: 8cqw;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #14606b;
+}
+.sheet-lead {
+  font-size: 6.4cqw;
+  font-weight: 500;
+}
+.sheet-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3cqw;
+  font-size: 4.4cqw;
+}
+.sheet-numbers b {
+  font-size: 7cqw;
+  white-space: nowrap;
+  color: #c2402b;
+}
+.sheet-list {
+  display: grid;
+  gap: 2.6cqw;
+}
+.sheet-bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 4cqw;
+  min-height: 0;
+}
+.sheet-bars i {
+  flex: 1;
+  background: #1d6a72;
+}
+.sheet-tree {
+  font-size: 4.2cqw;
+  text-align: center;
+}
+.sheet-tree i {
+  display: block;
+  padding: 2cqw 1cqw;
+  font-style: normal;
+  color: #fff;
+  background: #1d6a72;
+}
+.sheet-tree > i {
+  width: 40%;
+  margin: 0 auto 5cqw;
+  background: #c2402b;
+}
+.sheet-tree span {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+}
+.sheet-foot {
+  margin-top: auto;
+  font-size: 4.2cqw;
+}
+.sheets-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+@media (min-width: 900px) {
+  .sheets-row {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+}
+.sheets-fan {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 90%, #14606b, #05070b 75%);
+}
+.sheets-fan .sheet {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 34%;
+  margin-left: -17%;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 150%;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sheets-fan.on .sheet {
+  transform: rotate(calc((var(--i) - 1.5) * 14deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unmask .w > i,
+  .scrub .w > i,
+  .wipe > div,
+  .steps li > * {
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+  .door-transition {
+    display: none;
+  }
+  .door-leaf,
+  .door-room svg,
+  .door-spill,
+  .site-nav,
+  .sheets-fan .sheet,
+  .hello-door img {
+    transition: none;
+  }
+  .door-content,
+  .caption > *,
+  .menu-door,
+  .nfc path {
+    animation: none;
+  }
+}

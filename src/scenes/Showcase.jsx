@@ -157,7 +157,7 @@ function ImagePlane({ url }) {
 
 const isModel = (source) => source && /\.(glb|gltf)$/i.test(source);
 
-function ItemObject({ item }) {
+export function ItemObject({ item }) {
   const base = import.meta.env.BASE_URL;
   if (isModel(item.source)) {
     return <GlbModel url={base + item.source} color={item.color} />;

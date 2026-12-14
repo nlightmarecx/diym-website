@@ -74,7 +74,9 @@ export const BACKGROUND_DARKNESS = 0.55;
 
 // ---- Scrolling ---------------------------------------------------------------
 // How many screen-heights the page scrolls in total. More pages = slower trip.
-export const SCROLL_PAGES = 3;
+// The trip itself (distance and path) stays the same. The first screen-height
+// is the page itself, so 2 = one screen of scrolling.
+export const SCROLL_PAGES = 2;
 
 // The most scroll progress the scene follows per second (1 = the whole trip in
 // one second). Stops a fast mouse-wheel flick from whipping the camera around.
@@ -112,22 +114,30 @@ export const REDUCED_MOTION_FACTOR = 0.15;
 // Example answers shown in the empty input, one after another with a soft fade.
 // The first one is also the only one shown when "reduce motion" is on.
 export const GATE_PLACEHOLDERS = [
-  "Non-Profit Organization",
+  "School",
+  "Club",
+  "Fashion Designer",
+  "Creator",
+  "Company",
+  "NGO",
   "Government Agency",
-  "Non-Government Organization",
 ];
 export const GATE_PLACEHOLDER_INTERVAL_MS = 2500;
 
-// ---- Mid-journey showcase cards (text and an object in one card) -----------
-// One card stays on screen through all the entries; its content switches
-// straight from one entry to the next (no fade), so give each entry's `from`
-// the previous entry's `to`. Each entry shows while the scroll is between `from` and `to` (0 = top of the
-// page, 1 = bottom). `source` is a file in website/public/: a 3D model
+// ---- Flying showcase objects (NOT SHOWN ANYWHERE AT THE MOMENT) -------------
+// The Chess King and the mold were taken off the landing page on purpose. Keep
+// them: they are for a portfolio later. To show them again, render
+// <ShowcaseFlight progressRef active reducedMotion /> (scenes/ShowcaseFlight).
+//
+// Each object crosses the screen from left to right, growing and turning to
+// face the viewer in the middle (see scenes/ShowcaseFlight.jsx). Each entry
+// flies while the scroll is between `from` and `to` (0 = top of the page,
+// 1 = bottom); give each entry's `from` the previous entry's `to`. `source` is a file in website/public/: a 3D model
 // ("models/name.glb") or a picture ("images/name.png"). Leave it null to show
 // the built-in placeholder ("chess" = a chess piece, "mold" = a two-part mold).
 export const SHOWCASE_ITEMS = [
   {
-    title: "We Concept Art, 3D Design, & Print",
+    title: "Chess King", // a name for this entry; not shown on the page
     from: 0.16,
     to: 0.4,
     source: "models/chess-king.glb", // Volsunga Saga Chess King
@@ -135,11 +145,12 @@ export const SHOWCASE_ITEMS = [
     placeholder: "chess",
   },
   {
-    title: "We Make Multi-Part Silicone Mold Frames, and Cast Silicone Molds",
+    title: "Silicone mold",
     from: 0.4,
     to: 0.64,
     source: null,
     placeholder: "mold",
+    flightScale: 1.1, // the placeholder mold is smaller than a model
   },
 ];
 // How fast the showcase objects turn around each axis (radians per second).

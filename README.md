@@ -21,7 +21,7 @@ This project is built on the work of others. Thank you to both authors.
   by Adrian Hajdin ([JS Mastery](https://www.youtube.com/@javascriptmastery)
   tutorial). The whole React, react-three-fiber and Tailwind app is his code. It
   was imported unchanged at commit `057380c` (see the first commit in this repo)
-  and still runs on the `/island`, `/about`, `/projects` and `/contact` routes.
+  and still runs on the `/island` route.
   His 3D models (island, fox, bird, plane, sky) come from
   [Sketchfab](https://sketchfab.com), under their authors' terms.
 - **[fireship-io/threejs-scroll-animation-demo](https://github.com/fireship-io/threejs-scroll-animation-demo)**
@@ -51,7 +51,11 @@ replace the borrowed assets or get the authors' permission.
 | `src/scenes/GrassPlanet.jsx` | The grassy planet: grass with wind, and the rose                  |
 | `src/scenes/cosmosConfig.js` | **All the tunable settings** for the scene (see below)            |
 | `src/constants/social.js`    | Social media links on the landing page                            |
-| `src/constants/index.js`     | Content of the About and Projects pages                           |
+| `src/constants/studio.js`    | **All texts** of Studio, Services, Projects and Contact           |
+| `src/constants/government.js` | Texts of the Government page, English and Georgian                |
+| `src/components/Doors.jsx`   | The five service doors                                            |
+| `src/components/FilmStrip.jsx` | The sideways film strip on Projects                              |
+| `src/scenes/ShowcaseFlight.jsx` | Chess King and mold fly-through. Kept for later, not shown now  |
 | `eslint.config.js` etc.      | Tooling: ESLint 9, Prettier, EditorConfig, CI                     |
 
 ### Tuning the scene
@@ -88,7 +92,7 @@ damped so it feels smooth in both directions:
 | 0.1 to 0.3  | Space, stars and the torus come into view                       |
 | 0.3 to 0.48 | The camera travels out into space                               |
 | 0.48 to 1   | It turns toward the planet: planet big on the left, torus small |
-| 1           | "Type Who Are You and Proceed" gate to the island               |
+| 1           | "Who Are You" gate: leads to the page that fits, or to the island               |
 
 The name a visitor types is kept for that browser tab only (sessionStorage) and
 shown on the island's first box. If the visitor has turned on "reduce motion"
