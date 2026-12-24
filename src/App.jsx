@@ -26,6 +26,7 @@ const WithNav = () => (
 const App = () => (
   <main>
     <Router basename={import.meta.env.BASE_URL}>
+      {/* New page? Add its address to scripts/spa-fallback.mjs too. */}
       <Suspense fallback={<div className="min-h-screen bg-black" />}>
         <Routes>
           {/* The landing page hides and shows the nav bar by itself. */}
