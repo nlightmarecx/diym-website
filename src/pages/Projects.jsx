@@ -1,9 +1,10 @@
 import AudiencePicker from "../components/AudiencePicker";
+import ChessterosPitch from "../components/ChessterosPitch";
 import { CTAButton } from "../components/CTA";
 import FilmStrip from "../components/FilmStrip";
 import { Title } from "../components/Reveal";
 import SpacePage from "../components/SpacePage";
-import { LIVE_LINKS, PROJECTS } from "../constants/studio";
+import { CHESSTEROS_FOR, PROJECTS } from "../constants/studio";
 import { useAudience } from "../hooks/useAudience";
 
 const Projects = () => {
@@ -11,6 +12,7 @@ const Projects = () => {
   const items = audience
     ? PROJECTS.filter((p) => p.for.includes(audience))
     : PROJECTS;
+  const chessFirst = !audience || CHESSTEROS_FOR.includes(audience);
 
   return (
     <SpacePage title="Projects">
@@ -31,28 +33,23 @@ const Projects = () => {
         </div>
       </div>
 
-      <FilmStrip key={audience ?? "all"} items={items} />
-
-      <section className="page-x mt-24">
-        <Title className="text-3xl font-bold sm:text-5xl">Open and try</Title>
-        <ul className="mt-6">
-          {LIVE_LINKS.map((l) => (
-            <li key={l.name}>
-              <a
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-wrap items-baseline gap-x-6 py-3"
-              >
-                <span className="text-2xl font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-8 transition-transform duration-300 group-hover:translate-x-3 group-hover:decoration-cyan-300 sm:text-4xl">
-                  {l.name}
-                </span>
-                <span className="text-white/80">{l.text}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Chessteros leads, unless the visitor asked for work it is not for. */}
+      {chessFirst && <ChessterosPitch />}
+      <div className={chessFirst ? "mt-24" : ""}>
+        {chessFirst && (
+          <div className="page-x pb-10">
+            <Title className="text-3xl font-bold sm:text-5xl">
+              More things we made
+            </Title>
+          </div>
+        )}
+        <FilmStrip key={audience ?? "all"} items={items} />
+      </div>
+      {!chessFirst && (
+        <div className="mt-24">
+          <ChessterosPitch />
+        </div>
+      )}
 
       <div className="page-x mt-24 flex flex-wrap items-center gap-x-10 gap-y-6">
         <Title className="text-3xl font-bold sm:text-5xl">

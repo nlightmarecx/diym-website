@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useMediaQuery, useReducedMotion } from "../hooks/useReducedMotion";
@@ -61,6 +67,25 @@ const Picture = ({ project, live }) => {
       />
     );
   }
+  if (project.kind === "link") {
+    return (
+      <img
+        src={asset(project.poster)}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    );
+  }
+  if (project.kind === "phones") {
+    return (
+      <span className="phones">
+        {project.screens.map((src) => (
+          <img key={src} src={asset(src)} alt="" loading="lazy" />
+        ))}
+      </span>
+    );
+  }
   if (project.kind === "docs") return <DocSheets fan />;
   // NFC: a tag calling out to a phone.
   return (
@@ -78,9 +103,12 @@ const Picture = ({ project, live }) => {
 };
 
 const action = (project) =>
-  ({ video: "Play with sound", docs: "See the sample pages", site: "Go to the start" })[
-    project.kind
-  ];
+  ({
+    video: "Play with sound",
+    link: "Open and try",
+    docs: "See the sample pages",
+    site: "Go to the start",
+  })[project.kind];
 
 const Words = ({ project }) => (
   <>
@@ -233,7 +261,9 @@ const Stack = ({ items, open }) => (
       <li key={item.id}>
         <button
           type="button"
-          aria-label={action(item) ? `${item.name}. ${action(item)}` : item.name}
+          aria-label={
+            action(item) ? `${item.name}. ${action(item)}` : item.name
+          }
           onClick={() => open(item)}
           className="film-frame is-active mx-auto"
           style={{
@@ -270,6 +300,7 @@ const FilmStrip = ({ items }) => {
   const open = (item) => {
     if (item.kind === "video") setVideo(item);
     else if (item.kind === "docs") navigate("/government#samples");
+    else if (item.url) window.open(item.url, "_blank", "noopener");
     else if (item.to) navigate(item.to);
   };
   return (

@@ -21,7 +21,12 @@ export const AUDIENCES = [
     match: /school|kindergarten|teacher|universit|სკოლა/i,
     door: "education",
   },
-  { id: "clubs", label: "Clubs", match: /\bclubs?\b|კლუბი/i, door: "education" },
+  {
+    id: "clubs",
+    label: "Clubs",
+    match: /\bclubs?\b|კლუბი/i,
+    door: "education",
+  },
   {
     id: "fashion",
     label: "Fashion designers",
@@ -130,7 +135,8 @@ export const SERVICES = [
       "Smart toys",
       "Installations",
     ],
-    proof: "A working screen in a fashion designer's jacket, and NFC chess pieces.",
+    proof:
+      "A working screen in a fashion designer's jacket, and NFC chess pieces.",
     start: "One integrated sample",
     startText: "Your object, with one screen or one tag working inside it.",
     need: "integration",
@@ -150,7 +156,8 @@ export const SERVICES = [
     proof:
       "Chess-casting workshops in Tbilisi. Our founder has also run games and workshops for children in Poland, Sweden and Belgium.",
     start: "One workshop",
-    startText: "One group, one session, and everyone takes home what they made.",
+    startText:
+      "One group, one session, and everyone takes home what they made.",
     need: "workshop",
   },
 ];
@@ -176,7 +183,10 @@ export const WORKSHOP = {
 };
 
 export const MILESTONES = [
-  { year: "2023", text: "Social Impact Award Georgia, finalist with Chessteros" },
+  {
+    year: "2023",
+    text: "Social Impact Award Georgia, finalist with Chessteros",
+  },
   { year: "2024", text: "BTU Pre-Accelerator" },
 ];
 
@@ -192,7 +202,8 @@ export const CERTIFICATIONS = [
 ];
 
 // The film strip on the Projects page, in order. `kind` picks what the frame
-// shows: "video" (a YouTube id, with a poster), "nfc", "docs" or "site".
+// shows: "video" (a YouTube id, with a poster), "link" (a picture that opens
+// `url`), "phones" (three phone screens), "nfc", "docs" or "site".
 // `aspect` is width / height. `for` lists audience ids (see AUDIENCES).
 export const PROJECTS = [
   {
@@ -233,6 +244,30 @@ export const PROJECTS = [
     for: ["schools", "clubs", "creators", "companies"],
   },
   {
+    id: "wishing-tree",
+    name: "The Wishing Tree chess set",
+    kind: "video",
+    video: "qKHfPNnUMBk",
+    poster: "images/projects/wishing-tree.jpg",
+    aspect: 9 / 16,
+    problem: "A novel read for school is quickly forgotten.",
+    made: "A chess set where every piece is a character from Giorgi Leonidze's The Wishing Tree, printed in resin and finished by hand.",
+    result: "Every game becomes a small literature lesson.",
+    for: ["schools", "clubs", "ngo", "government", "creators"],
+  },
+  {
+    id: "sigurd-king",
+    name: "Sigurd, a king from a saga",
+    kind: "video",
+    video: "ccV70zzur8c",
+    poster: "images/projects/sigurd-king.jpg",
+    aspect: 9 / 16,
+    problem: "A chess king rarely has a story.",
+    made: "A king carved with the Völsunga saga. His crown comes off as a ring, and his cross is a sword that slides out.",
+    result: "Designed on screen, then printed in resin.",
+    for: ["creators", "companies", "clubs", "fashion"],
+  },
+  {
     id: "mold-frame",
     name: "Mold maker frame",
     kind: "video",
@@ -255,13 +290,41 @@ export const PROJECTS = [
     for: ["companies", "government", "ngo", "creators"],
   },
   {
+    id: "souvenir-host",
+    name: "A souvenir that hosts you",
+    kind: "phones",
+    screens: [
+      "images/projects/host-explore.webp",
+      "images/projects/host-home.webp",
+      "images/projects/host-georgian.webp",
+    ],
+    aspect: 4 / 3,
+    problem: "Most souvenirs go quiet on the shelf.",
+    made: "One tap on its NFC sticker opens a host, Shota Rustaveli, with sights, food, toasts and first words in Georgian.",
+    result: "A working demo, made for souvenir makers and shops.",
+    for: ["companies", "government", "ngo"],
+  },
+  {
+    id: "winehead",
+    name: "WineHead",
+    kind: "link",
+    url: "https://beautiful-fox-28ecbc.netlify.app/wineHead-gvinovkakhuro",
+    poster: "images/projects/winehead.jpg",
+    aspect: 4 / 3,
+    problem: "A gift bottle is forgotten once it is empty.",
+    made: "Handmade characters for wine bottles, with a page where they sing and give a toast.",
+    result: "Guests can add their own toast and photos.",
+    for: ["companies", "creators"],
+  },
+  {
     id: "documents",
     name: "Documents that win trust",
     kind: "docs",
     aspect: 4 / 3,
     problem: "Strong organisations often send weak documents.",
     made: "Capability statements, profiles and decks, written and designed together.",
-    result: "These pages are samples for an invented company. Client work stays private.",
+    result:
+      "These pages are samples for an invented company. Client work stays private.",
     for: ["government", "ngo", "companies"],
   },
   {
@@ -277,19 +340,8 @@ export const PROJECTS = [
   },
 ];
 
-// Things visitors can open and try.
-export const LIVE_LINKS = [
-  {
-    name: "Chessteros App",
-    text: "Play, learn and grow your own clan",
-    url: "https://nlightmarecx.github.io/chessteros-app/",
-  },
-  {
-    name: "WineHead",
-    text: "Souvenirs that sing, toast and remember",
-    url: "https://beautiful-fox-28ecbc.netlify.app/wineHead-gvinovkakhuro",
-  },
-];
+// Who sees the Chessteros presentation before the film strip.
+export const CHESSTEROS_FOR = ["schools", "clubs", "ngo", "government"];
 
 // Chips on the contact form. /contact?need=<id> preselects one.
 export const NEEDS = [

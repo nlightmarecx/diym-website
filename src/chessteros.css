@@ -1,0 +1,522 @@
+/* The Chessteros presentation on the Projects page (ChessterosPitch.jsx).
+   --open runs from 0 (door shut) to 1 (inside) with the scroll. */
+
+.pitch-stage {
+  --open: 0;
+  --door-w: min(24vw, 34vh);
+  --door-h: 56vh;
+  --door-x: 66%;
+  --swing: clamp(0, var(--open) / 0.5, 1);
+  --walk: clamp(0, (var(--open) - 0.4) / 0.6, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 66% 50%;
+}
+
+/* The world behind the door is cut to the door's opening, which then grows
+   until it fills the screen. */
+.pitch-world {
+  --left: calc(var(--door-x) - var(--door-w) / 2);
+  --right: calc(100% - var(--door-x) - var(--door-w) / 2);
+  --top: 24vh;
+  --bottom: calc(100% - 24vh - var(--door-h));
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--top) * (1 - var(--walk))) calc(var(--right) * (1 - var(--walk)))
+      calc(var(--bottom) * (1 - var(--walk)))
+      calc(var(--left) * (1 - var(--walk)))
+  );
+  background: #1d0f06;
+}
+.pitch-valley {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 40%;
+  transition:
+    transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 1s;
+}
+.pitch-stage.is-inside .pitch-valley {
+  transform: scale(1.18);
+  filter: brightness(0.24) saturate(1.1) blur(5px);
+}
+
+.pitch-invite {
+  position: absolute;
+  left: max(2.5rem, calc(50vw - 660px + 2.5rem));
+  top: 50vh;
+  width: min(38vw, 560px);
+  font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  transform: translateY(-50%)
+    translateX(calc(clamp(0, var(--open) * 2 - 0.6, 1) * -70vw));
+}
+
+.pitch-door {
+  position: absolute;
+  left: calc(var(--door-x) - var(--door-w) / 2);
+  top: 24vh;
+  width: var(--door-w);
+  height: var(--door-h);
+  pointer-events: none;
+  transform-style: preserve-3d;
+  /* The frame leaves with the walk through it. */
+  opacity: clamp(0, 1 - var(--walk) * 12, 1);
+  box-shadow:
+    0 0 0 10px #6b3c17,
+    0 0 0 13px #e8b04b,
+    0 0 70px 10px rgba(255, 196, 92, 0.4);
+}
+.pitch-door > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1.5fr 1fr;
+  gap: 6%;
+  padding: 11%;
+  background: linear-gradient(100deg, #5b3112, #935827 55%, #7a4519);
+  box-shadow: inset 0 0 0 3px #e8b04b;
+  transform-origin: left;
+  transform: rotateY(calc(var(--swing) * -106deg));
+}
+.pitch-door > div > span {
+  box-shadow:
+    inset 0 0 0 2px rgba(48, 22, 5, 0.75),
+    inset 0 5px 14px rgba(48, 22, 5, 0.6);
+}
+.pitch-door > div::after {
+  content: "";
+  position: absolute;
+  right: 4%;
+  top: 56%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffd571;
+}
+
+/* ---- The opening ---- */
+.pitch-opening {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(88px, 11vh) 2rem 112px;
+  text-align: center;
+  isolation: isolate;
+  color: #fff;
+}
+.pitch-name {
+  font-size: clamp(3.6rem, 9.5vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow:
+    0 3px 0 #6b3c17,
+    0 6px 26px rgba(30, 60, 110, 0.65);
+}
+.pitch-lead {
+  margin-top: 0.7rem;
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  font-weight: 700;
+}
+/* Dusk in the sky, so the words read over the hills. */
+.pitch-opening::before,
+.pitch-stack-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(9, 27, 50, 0.86) 25%, transparent 72%);
+  transition: opacity 0.6s;
+}
+.pitch-opening.is-next::before {
+  opacity: 0;
+}
+.pitch-opening .pitch-text {
+  max-width: 58rem;
+  margin: 0.6rem auto 0;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.55;
+}
+.pitch-opening > p {
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.8s;
+  clip-path: inset(-20% -10%);
+}
+.pitch-opening.is-next > p {
+  transform: translateY(40px);
+  clip-path: inset(100% -10% -20%);
+}
+.pitch-opening.is-past > p {
+  transform: translateY(-60px);
+  clip-path: inset(-20% -10% 120%);
+}
+.pitch-figures {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 2.6vw, 3rem);
+}
+.pitch-opening .pitch-figures {
+  flex: 1;
+  align-items: flex-end;
+  min-height: 0;
+  margin-top: 1.5vh;
+}
+.pitch-opening .pitch-figures li {
+  height: 100%;
+  max-height: 46vh;
+}
+.pitch-figures img {
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 14px 10px rgba(20, 30, 10, 0.45));
+}
+.pitch-figures li {
+  transition: transform 0.9s cubic-bezier(0.25, 1.25, 0.4, 1);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.is-next .pitch-figures li {
+  transform: translateY(75vh);
+}
+.is-past .pitch-figures li {
+  transform: translateX(calc((var(--i) - 2) * 36vw)) translateY(80vh);
+}
+.is-past .pitch-figures li:nth-child(3) {
+  transform: translateY(75vh);
+}
+
+/* ---- One page of the app ---- */
+.pitch-page {
+  position: absolute;
+  inset: 84px 0 128px;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.5fr) 1fr;
+  align-items: center;
+  gap: clamp(3rem, 5.5vw, 6rem);
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: max(2.5rem, 3vw);
+  color: #fff;
+}
+.pitch-page:not(.is-on) {
+  pointer-events: none;
+}
+.pitch-words h3,
+.pitch-ending h3 {
+  font-size: clamp(2.6rem, 4.6vw, 5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: #ffdf94;
+}
+.pitch-words > .pitch-line {
+  margin-top: 0.4rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.pitch-words > p {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  line-height: 1.6;
+}
+.pitch-facts {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.pitch-facts dt {
+  font-weight: 600;
+  color: #ffdf94;
+}
+.pitch-words > * {
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+  clip-path: inset(-10%);
+}
+.is-on .pitch-words > :nth-child(1) {
+  transition-delay: 0.16s;
+}
+.is-on .pitch-words > :nth-child(2) {
+  transition-delay: 0.24s;
+}
+.is-on .pitch-words > :nth-child(n + 3) {
+  transition-delay: 0.32s;
+}
+.pitch-page.is-next .pitch-words > * {
+  transform: translateY(50px);
+  clip-path: inset(110% -10% -10%);
+}
+.pitch-page.is-past .pitch-words > * {
+  transform: translateY(-50px);
+  clip-path: inset(-10% -10% 110%);
+}
+
+/* The screens hang like doors: the old one swings away, the next one swings
+   into place. */
+.pitch-show {
+  position: relative;
+  perspective: 1800px;
+}
+.pitch-screen {
+  position: relative;
+  aspect-ratio: 1600 / 722;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #3a1f0c;
+  box-shadow:
+    0 0 0 3px #e8b04b,
+    0 30px 70px rgba(0, 0, 0, 0.6);
+  backface-visibility: hidden;
+  transform: rotateY(-7deg);
+  transition: transform 0.95s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.is-next .pitch-screen {
+  transform-origin: right;
+  transform: rotateY(98deg);
+}
+.is-past .pitch-screen {
+  transform-origin: left;
+  transform: rotateY(-98deg);
+}
+.pitch-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 0 100%);
+}
+.pitch-screen img.is-last {
+  clip-path: inset(0);
+}
+.pitch-screen img.is-shown {
+  z-index: 1;
+  clip-path: inset(0);
+  transition: clip-path 0.8s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.pitch-pop {
+  position: absolute;
+  bottom: -9%;
+  left: -7%;
+  height: 74%;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6));
+  transition: transform 0.8s cubic-bezier(0.25, 1.3, 0.4, 1) 0.3s;
+}
+.pitch-pop.is-second {
+  left: auto;
+  right: -5%;
+}
+.pitch-pop-rook {
+  height: 52%;
+}
+.is-next .pitch-pop,
+.is-past .pitch-pop {
+  transform: translateY(110vh);
+  transition: transform 0.6s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+
+/* ---- The app's own wooden menu ---- */
+.pitch-menu {
+  position: absolute;
+  inset: auto 0 18px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  transform: translateY(150px);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pitch-menu.is-on {
+  transform: none;
+}
+.pitch-menu img {
+  height: 86px;
+  width: auto;
+  transition: transform 0.3s cubic-bezier(0.25, 1.4, 0.4, 1);
+}
+.pitch-menu button:hover img {
+  transform: translateY(-6px);
+}
+.pitch-menu button[aria-current] img {
+  transform: scale(1.18) translateY(-6px);
+}
+
+/* ---- The ending ---- */
+.pitch-ending {
+  position: absolute;
+  inset: 84px 0 128px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 2.5rem;
+  color: #fff;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  clip-path: inset(-5%);
+}
+.pitch-ending h3 {
+  max-width: 12em;
+  font-size: clamp(2.6rem, 5vw, 5rem);
+}
+.pitch-ending .pitch-text {
+  max-width: 34rem;
+  margin-block: 1.4rem 2rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+/* The piece stands in the same doorway the visitor came in through. */
+.pitch-cast {
+  width: min(24vw, 34vh);
+  aspect-ratio: 0.62;
+  margin-inline: auto;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 10px #6b3c17,
+    0 0 0 13px #e8b04b,
+    0 0 70px 10px rgba(255, 196, 92, 0.4);
+}
+.pitch-stack .pitch-cast {
+  width: 200px;
+  margin: 2rem 13px 2.5rem;
+}
+.pitch-ending.is-next {
+  transform: translateY(80px);
+  clip-path: inset(110% -5% -5%);
+  pointer-events: none;
+}
+
+.pitch-play {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding-inline: 1.9rem;
+  border-radius: 12px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(#3f9a3c, #23702a);
+  box-shadow:
+    0 4px 0 #14471a,
+    0 0 0 2px #e8b04b;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.pitch-play:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #14471a,
+    0 0 0 2px #ffd571;
+}
+.pitch-play:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #14471a,
+    0 0 0 2px #e8b04b;
+}
+
+/* ---- Phones and reduced motion ---- */
+.pitch-stack-top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  padding: 2.2rem 1rem 0;
+  text-align: center;
+}
+.pitch-stack-top .pitch-valley {
+  z-index: -2;
+}
+.pitch-stack-top .pitch-name {
+  font-size: clamp(2.8rem, 14vw, 6rem);
+}
+.pitch-stack-top .pitch-lead {
+  max-width: 18em;
+  margin-inline: auto;
+}
+.pitch-stack .pitch-figures {
+  gap: 1%;
+  margin-top: 1.5rem;
+  padding-bottom: 1.2rem;
+}
+.pitch-stack .pitch-figures img {
+  height: auto;
+  max-height: 340px;
+}
+.pitch-stack .pitch-facts {
+  max-width: 42rem;
+}
+.pitch-swipe {
+  display: flex;
+  gap: 12px;
+  margin: 1.25rem -1.25rem 0;
+  padding: 4px 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.25rem;
+}
+.pitch-swipe li {
+  flex: none;
+  width: min(100%, 760px);
+  scroll-snap-align: start;
+}
+.pitch-swipe li:not(:only-child) {
+  width: min(92%, 700px);
+}
+.pitch-swipe img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #e8b04b;
+}
+
+/* ---- Film strip: three phone screens side by side ---- */
+.phones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  background: radial-gradient(circle at 50% 40%, #b32a3a, #4a0f18);
+}
+.phones img {
+  width: 25%;
+  border-radius: 7%/3.5%;
+  box-shadow:
+    0 0 0 3px #17090b,
+    0 14px 30px rgba(0, 0, 0, 0.5);
+}
+.phones img:nth-child(1) {
+  transform: translateY(5%) rotate(-5deg);
+}
+.phones img:nth-child(2) {
+  transform: scale(1.1);
+}
+.phones img:nth-child(3) {
+  transform: translateY(5%) rotate(5deg);
+}
