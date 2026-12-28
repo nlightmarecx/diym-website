@@ -1,5 +1,4 @@
 import { FIGURES } from "../constants/chessteros";
-import DocSheets from "./DocSheets";
 
 const asset = (path) =>
   path.startsWith("http") ? path : import.meta.env.BASE_URL + path;
@@ -17,7 +16,6 @@ const ProjectPicture = ({ project, thumb }) => {
       </span>
     );
   }
-  if (project.kind === "docs") return <DocSheets fan />;
   if (project.kind === "app") {
     return (
       <>
@@ -29,21 +27,6 @@ const ProjectPicture = ({ project, thumb }) => {
           ))}
         </span>
       </>
-    );
-  }
-  if (project.kind === "nfc") {
-    // A tag calling out to a phone.
-    return (
-      <svg viewBox="0 0 400 300" className="nfc absolute inset-0 h-full w-full">
-        {[38, 70, 102, 134].map((r, i) => (
-          <path
-            key={r}
-            style={{ "--i": i }}
-            d={`M ${150 + r * 0.72} ${150 - r * 0.72} A ${r} ${r} 0 0 1 ${150 + r * 0.72} ${150 + r * 0.72}`}
-          />
-        ))}
-        <circle cx="150" cy="150" r="16" />
-      </svg>
     );
   }
   return (

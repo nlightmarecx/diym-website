@@ -560,27 +560,6 @@
   object-fit: cover;
 }
 
-.nfc path {
-  fill: none;
-  stroke: #22d3ee;
-  stroke-width: 9;
-  stroke-linecap: round;
-  animation: nfc-call 2.4s calc(var(--i) * 0.22s) infinite;
-}
-.nfc circle {
-  fill: #f8574a;
-}
-@keyframes nfc-call {
-  0%,
-  70%,
-  100% {
-    opacity: 0.15;
-  }
-  25% {
-    opacity: 1;
-  }
-}
-
 /* ---- Sample document pages (drawn in HTML, sized by the page's width) ---- */
 .sheet {
   aspect-ratio: 1 / 1.414;
@@ -732,8 +711,7 @@
     transition: none;
   }
   .door-content,
-  .menu-door,
-  .nfc path {
+  .menu-door {
     animation: none;
   }
 }

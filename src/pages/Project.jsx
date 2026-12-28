@@ -9,39 +9,6 @@ import SpacePage from "../components/SpacePage";
 import VideoDialog from "../components/VideoDialog";
 import { PROJECTS } from "../constants/studio";
 
-const actionClass =
-  "contact-send inline-flex min-h-[52px] items-center rounded px-7 text-lg font-bold";
-
-const Action = ({ project, play }) => {
-  if (project.kind === "video") {
-    return (
-      <button type="button" onClick={play} className={actionClass}>
-        Play the video
-      </button>
-    );
-  }
-  if (project.url) {
-    return (
-      <a
-        href={project.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={actionClass}
-      >
-        Open and try
-      </a>
-    );
-  }
-  if (project.to) {
-    return (
-      <Link to={project.to} className={actionClass}>
-        {project.toLabel}
-      </Link>
-    );
-  }
-  return null;
-};
-
 const Story = ({ project }) => {
   const [playing, setPlaying] = useState(false);
   const play = () => setPlaying(true);
@@ -77,9 +44,15 @@ const Story = ({ project }) => {
           <p>{project.made}</p>
           <p>{project.result}</p>
         </div>
-        <div className="mt-9">
-          <Action project={project} play={play} />
-        </div>
+        {project.kind === "video" && (
+          <button
+            type="button"
+            onClick={play}
+            className="contact-send mt-9 inline-flex min-h-[52px] items-center rounded px-7 text-lg font-bold"
+          >
+            Play the video
+          </button>
+        )}
       </div>
       {playing && (
         <VideoDialog project={project} onClose={() => setPlaying(false)} />

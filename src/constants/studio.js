@@ -197,11 +197,10 @@ export const CERTIFICATIONS = [
 
 // Everything on the Projects page, in order. Each one gets a thumbnail there and
 // a page of its own at /projects/<id>. `kind` picks the picture: "video" (a
-// YouTube id, with a poster), "link" (a picture that opens `url`), "phones"
-// (three phone screens), "nfc", "docs", "site" or "app" (Chessteros, whose page
-// is ChessterosPitch.jsx). `type` is the line under the name. `aspect` is
-// width / height of the picture on the project's own page, `crop` frames it on the
-// thumbnail.
+// YouTube id, with a poster), "phones" (three phone screens) or "app"
+// (Chessteros, whose page is ChessterosPitch.jsx). `type` is the line under the
+// name. `aspect` is width / height of the picture on the project's own page,
+// `crop` frames it on the thumbnail.
 export const PROJECTS = [
   {
     id: "chessteros",
@@ -294,16 +293,6 @@ export const PROJECTS = [
     result: "We cast our own pieces with it.",
   },
   {
-    id: "nfc-street",
-    name: "Polypore Warriors",
-    type: "Street art, NFC",
-    kind: "nfc",
-    aspect: 4 / 3,
-    problem: "Street art is easy to walk past.",
-    made: "NFC installations in the street that answer a phone's tap.",
-    result: "The wall opens a story in your hand.",
-  },
-  {
     id: "souvenir-host",
     name: "A souvenir that hosts you",
     type: "Phone app, NFC",
@@ -317,44 +306,5 @@ export const PROJECTS = [
     problem: "Most souvenirs go quiet on the shelf.",
     made: "One tap on its NFC sticker opens a host, Shota Rustaveli, with sights, food, toasts and first words in Georgian.",
     result: "A working demo, made for souvenir makers and shops.",
-  },
-  {
-    id: "winehead",
-    name: "WineHead",
-    type: "Gifts, web page",
-    kind: "link",
-    url: "https://beautiful-fox-28ecbc.netlify.app/wineHead-gvinovkakhuro",
-    poster: "images/projects/winehead.jpg",
-    crop: { objectPosition: "14% 50%" },
-    aspect: 4 / 3,
-    problem: "A gift bottle is forgotten once it is empty.",
-    made: "Handmade characters for wine bottles, with a page where they sing and give a toast.",
-    result: "Guests can add their own toast and photos.",
-  },
-  {
-    id: "documents",
-    name: "Documents that win trust",
-    type: "Writing, design",
-    kind: "docs",
-    to: "/government#samples",
-    toLabel: "See the sample pages",
-    aspect: 4 / 3,
-    problem: "Strong organisations often send weak documents.",
-    made: "Capability statements, profiles and decks, written and designed together.",
-    result:
-      "These pages are samples for an invented company. Client work stays private.",
-  },
-  {
-    id: "website",
-    name: "This website",
-    type: "3D web",
-    kind: "site",
-    poster: "cube-face.webp",
-    to: "/",
-    toLabel: "Go to the start",
-    aspect: 1,
-    problem: "A studio page usually looks like every other studio page.",
-    made: "A 3D story you scroll through, from a cube in space to a planet with one rose.",
-    result: "You are inside it.",
   },
 ];
