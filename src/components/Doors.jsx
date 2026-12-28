@@ -55,7 +55,7 @@ const Behind = ({ service, index }) => (
         </h3>
         <p className="mt-2 text-white/[0.85]">{service.startText}</p>
         <Link
-          to={`/contact?need=${service.need}`}
+          to="/contact"
           className="mt-2 inline-block py-2 text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
         >
           Ask about this

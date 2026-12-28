@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import {
@@ -239,14 +239,10 @@ function SpaceBackground() {
   return null;
 }
 
-export default function CosmosIntro({ progressRef, reducedMotion, onReady }) {
+export default function CosmosIntro({ progressRef, reducedMotion }) {
   const motion = reducedMotion ? REDUCED_MOTION_FACTOR : 1;
   const ambient = 0.7 * (1 - BACKGROUND_DARKNESS);
   const smoothRef = useRef(progressRef.current);
-  // Everything above has loaded once this runs (it's inside <Suspense>).
-  useEffect(() => {
-    onReady?.();
-  }, [onReady]);
   return (
     <>
       <SpaceBackground />

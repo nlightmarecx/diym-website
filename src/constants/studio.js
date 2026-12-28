@@ -21,7 +21,12 @@ export const AUDIENCES = [
     match: /school|kindergarten|teacher|universit|სკოლა/i,
     door: "education",
   },
-  { id: "clubs", label: "Clubs", match: /\bclubs?\b|კლუბი/i, door: "education" },
+  {
+    id: "clubs",
+    label: "Clubs",
+    match: /\bclubs?\b|კლუბი/i,
+    door: "education",
+  },
   {
     id: "fashion",
     label: "Fashion designers",
@@ -59,8 +64,7 @@ export const findAudience = (text) =>
   AUDIENCES.find((a) => a.match.test(text))?.id ?? null;
 
 // The five service doors, in order. `color` runs along the cyan → green → red
-// of the "Door Inside Your Brain" artwork. `need` preselects a chip on the
-// contact form.
+// of the "Door Inside Your Brain" artwork.
 export const SERVICES = [
   {
     id: "vision",
@@ -79,7 +83,6 @@ export const SERVICES = [
     start: "Vision Session",
     startText:
       "One workshop. You leave with a one-sentence vision and a taste board.",
-    need: "design",
   },
   {
     id: "consulting",
@@ -98,7 +101,6 @@ export const SERVICES = [
     start: "Document review",
     startText:
       "Send one proposal or profile. We mark up what to fix and what to cut.",
-    need: "proposal",
   },
   {
     id: "making",
@@ -116,7 +118,6 @@ export const SERVICES = [
     proof: "Our mold maker frame and the snap-on chess set.",
     start: "One prototype",
     startText: "Bring a sketch. Get one object you can hold.",
-    need: "making",
   },
   {
     id: "engineering",
@@ -130,10 +131,10 @@ export const SERVICES = [
       "Smart toys",
       "Installations",
     ],
-    proof: "A working screen in a fashion designer's jacket, and NFC chess pieces.",
+    proof:
+      "A working screen in a fashion designer's jacket, and NFC chess pieces.",
     start: "One integrated sample",
     startText: "Your object, with one screen or one tag working inside it.",
-    need: "integration",
   },
   {
     id: "education",
@@ -150,8 +151,8 @@ export const SERVICES = [
     proof:
       "Chess-casting workshops in Tbilisi. Our founder has also run games and workshops for children in Poland, Sweden and Belgium.",
     start: "One workshop",
-    startText: "One group, one session, and everyone takes home what they made.",
-    need: "workshop",
+    startText:
+      "One group, one session, and everyone takes home what they made.",
   },
 ];
 
@@ -176,7 +177,10 @@ export const WORKSHOP = {
 };
 
 export const MILESTONES = [
-  { year: "2023", text: "Social Impact Award Georgia, finalist with Chessteros" },
+  {
+    year: "2023",
+    text: "Social Impact Award Georgia, finalist with Chessteros",
+  },
   { year: "2024", text: "BTU Pre-Accelerator" },
 ];
 
@@ -191,26 +195,36 @@ export const CERTIFICATIONS = [
   { name: "Digital Societies", by: "Dortmund" },
 ];
 
-// The film strip on the Projects page, in order. `kind` picks what the frame
-// shows: "video" (a YouTube id, with a poster), "nfc", "docs" or "site".
-// `aspect` is width / height. `for` lists audience ids (see AUDIENCES).
+// Everything on the Projects page, in order. Each one gets a thumbnail there and
+// a page of its own at /projects/<id>. `kind` picks the picture: "video" (a
+// YouTube id, with a poster), "phones" (three phone screens) or "app"
+// (Chessteros, whose page is ChessterosPitch.jsx). `type` is the line under the
+// name. `aspect` is width / height of the picture on the project's own page,
+// `crop` frames it on the thumbnail.
 export const PROJECTS = [
   {
     id: "chessteros",
+    name: "Chessteros",
+    type: "A learning world for children",
+    kind: "app",
+  },
+  {
+    id: "chessteros-award",
     name: "Chessteros at Social Impact Award",
+    type: "Education, film",
     kind: "video",
     video: "4DtEdrfXQpY",
-    poster: "https://i.ytimg.com/vi/4DtEdrfXQpY/maxresdefault.jpg",
+    poster: "images/projects/chessteros-award.jpg",
     aspect: 16 / 9,
     problem: "Chess clubs lose children who find the game dry.",
     made: "A chess club built on clans, houses and pieces children cast themselves.",
     result: "Finalist, Social Impact Award Georgia 2023.",
-    for: ["schools", "clubs", "ngo", "government"],
   },
   {
     // The designer's name stays off the site until they agree to it.
     id: "screen-apparel",
     name: "A jacket with a screen in it",
+    type: "Fashion, engineering",
     kind: "video",
     video: "6Lw3BArAClk",
     poster: "images/projects/screen-apparel.jpg",
@@ -218,86 +232,79 @@ export const PROJECTS = [
     problem: "A fashion designer wanted clothing that could speak.",
     made: "A working screen built into the garment.",
     result: "The piece plays video on the rail.",
-    for: ["fashion", "creators", "companies"],
   },
   {
     id: "snap-on-chess",
     name: "Snap-on chess set",
+    type: "Toy, molds and casting",
     kind: "video",
     video: "kJYP7SXrrAY",
     poster: "images/projects/snap-on-chess.jpg",
+    crop: {
+      objectPosition: "50% 0",
+      transform: "scale(1.28)",
+      transformOrigin: "50% 0",
+    },
     aspect: 9 / 16,
     problem: "Every chess set tells the same story.",
     made: "Pieces you snap your own hero onto, cast in our molds, with a tap that opens a web app.",
     result: "One set, as many stories as there are players.",
-    for: ["schools", "clubs", "creators", "companies"],
+  },
+  {
+    id: "wishing-tree",
+    name: "The Wishing Tree chess set",
+    type: "Literature, 3D printing",
+    kind: "video",
+    video: "qKHfPNnUMBk",
+    poster: "images/projects/wishing-tree.jpg",
+    aspect: 9 / 16,
+    problem: "A novel read for school is quickly forgotten.",
+    made: "A chess set where every piece is a character from Giorgi Leonidze's The Wishing Tree, printed in resin and finished by hand.",
+    result: "Every game becomes a small literature lesson.",
+  },
+  {
+    id: "sigurd-king",
+    name: "Sigurd, a king from a saga",
+    type: "Sculpture, 3D printing",
+    kind: "video",
+    video: "ccV70zzur8c",
+    poster: "images/projects/sigurd-king.jpg",
+    crop: { objectPosition: "50% 0" },
+    aspect: 9 / 16,
+    problem: "A chess king rarely has a story.",
+    made: "A king carved with the Völsunga saga. His crown comes off as a ring, and his cross is a sword that slides out.",
+    result: "Designed on screen, then printed in resin.",
   },
   {
     id: "mold-frame",
     name: "Mold maker frame",
+    type: "Workshop tool",
     kind: "video",
     video: "VbjNIbIT4CU",
     poster: "images/projects/mold-frame.jpg",
+    crop: {
+      objectPosition: "50% 0",
+      transform: "scale(1.28)",
+      transformOrigin: "50% 0",
+    },
     aspect: 9 / 16,
     problem: "Good molds are slow and messy to set up.",
     made: "A resin-printed frame that holds both halves of a mold.",
     result: "We cast our own pieces with it.",
-    for: ["creators", "companies", "fashion"],
   },
   {
-    id: "nfc-street",
-    name: "Polypore Warriors",
-    kind: "nfc",
+    id: "souvenir-host",
+    name: "A souvenir that hosts you",
+    type: "Phone app, NFC",
+    kind: "phones",
+    screens: [
+      "images/projects/host-explore.webp",
+      "images/projects/host-home.webp",
+      "images/projects/host-georgian.webp",
+    ],
     aspect: 4 / 3,
-    problem: "Street art is easy to walk past.",
-    made: "NFC installations in the street that answer a phone's tap.",
-    result: "The wall opens a story in your hand.",
-    for: ["companies", "government", "ngo", "creators"],
+    problem: "Most souvenirs go quiet on the shelf.",
+    made: "One tap on its NFC sticker opens a host, Shota Rustaveli, with sights, food, toasts and first words in Georgian.",
+    result: "A working demo, made for souvenir makers and shops.",
   },
-  {
-    id: "documents",
-    name: "Documents that win trust",
-    kind: "docs",
-    aspect: 4 / 3,
-    problem: "Strong organisations often send weak documents.",
-    made: "Capability statements, profiles and decks, written and designed together.",
-    result: "These pages are samples for an invented company. Client work stays private.",
-    for: ["government", "ngo", "companies"],
-  },
-  {
-    id: "website",
-    name: "This website",
-    kind: "site",
-    to: "/",
-    aspect: 1,
-    problem: "A studio page usually looks like every other studio page.",
-    made: "A 3D story you scroll through, from a cube in space to a planet with one rose.",
-    result: "You are inside it.",
-    for: ["creators", "fashion", "companies", "schools", "clubs"],
-  },
-];
-
-// Things visitors can open and try.
-export const LIVE_LINKS = [
-  {
-    name: "Chessteros App",
-    text: "Play, learn and grow your own clan",
-    url: "https://nlightmarecx.github.io/chessteros-app/",
-  },
-  {
-    name: "WineHead",
-    text: "Souvenirs that sing, toast and remember",
-    url: "https://beautiful-fox-28ecbc.netlify.app/wineHead-gvinovkakhuro",
-  },
-];
-
-// Chips on the contact form. /contact?need=<id> preselects one.
-export const NEEDS = [
-  { id: "website", label: "Website" },
-  { id: "design", label: "Vision and design" },
-  { id: "proposal", label: "Proposal or grant" },
-  { id: "making", label: "Making" },
-  { id: "integration", label: "Screen or NFC" },
-  { id: "workshop", label: "Workshop" },
-  { id: "capability", label: "Capability statement" },
 ];

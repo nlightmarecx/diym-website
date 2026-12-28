@@ -11,8 +11,171 @@
       name="description"
       content="DIYB, Door Inside Your Brain Studio: a design and vision studio in Tbilisi. We design, build and write."
     />
+    <!-- Fonts load on the side, so the loading door can show at once. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      id="fonts"
+      rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&amp;family=Playfair+Display:ital,wght@0,700;0,800;1,700&amp;family=Noto+Sans+Georgian:wght@400;500;600;700&amp;family=Work+Sans:wght@100;200;300;400;500;600;700;800;900&amp;display=swap"
+    />
+    <!-- The loading page: a door that opens a little further as things arrive,
+         and lets the visitor through once the page is ready. It lives here so
+         it is on screen before any script runs. src/loading.js drives it. -->
+    <style>
+      #loading {
+        --p: 0;
+        --w: min(38vw, 25vh);
+        --h: 44vh;
+        --x: calc(50% - var(--w) / 2);
+        --y: 24vh;
+        --leave: cubic-bezier(0.7, 0, 0.3, 1);
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: hidden;
+        font-family: Poppins, sans-serif;
+        color: #fff;
+      }
+      #loading[hidden] {
+        display: none;
+      }
+      /* The dark wall, with a hole where the door is. */
+      .loading-wall {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 46%, #10202c, #05070b 60%);
+        clip-path: polygon(
+          evenodd,
+          0 0,
+          100% 0,
+          100% 100%,
+          0 100%,
+          0 0,
+          var(--x) var(--y),
+          calc(var(--x) + var(--w)) var(--y),
+          calc(var(--x) + var(--w)) calc(var(--y) + var(--h)),
+          var(--x) calc(var(--y) + var(--h)),
+          var(--x) var(--y)
+        );
+      }
+      .loading-door {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--w);
+        height: var(--h);
+        perspective: 1100px;
+      }
+      .loading-light {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, #22b8cf, #5fd38d 50%, #ef4444);
+        box-shadow: 0 0 calc(30px + var(--p) * 90px) rgba(95, 211, 141, 0.45);
+        transition: box-shadow 1.4s;
+      }
+      /* Light on the floor; it grows with the gap. */
+      .loading-light::after {
+        content: "";
+        position: absolute;
+        inset: 100% -30% auto;
+        height: 26%;
+        background: linear-gradient(rgba(239, 68, 68, 0.5), transparent);
+        clip-path: polygon(19% 0, 81% 0, 100% 100%, 0 100%);
+        transform: scaleX(calc(0.35 + var(--p) * 0.65));
+        transition: transform 1.4s;
+      }
+      .loading-leaf {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 1.5fr 1fr;
+        gap: 6%;
+        padding: 12%;
+        background: linear-gradient(105deg, #05070b, #1b2230);
+        box-shadow: inset 0 0 0 2px #67e8f9;
+        transform-origin: left;
+        transform: rotateY(calc(-14deg - var(--p) * 50deg));
+        transition: transform 1.4s cubic-bezier(0.3, 0.7, 0.2, 1);
+        animation: loading-ajar 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+      }
+      .loading-leaf i {
+        box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.45);
+      }
+      .loading-leaf::after {
+        content: "";
+        position: absolute;
+        right: 5%;
+        top: 55%;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #67e8f9;
+      }
+      .loading-words {
+        position: absolute;
+        inset: auto 0 12vh;
+        margin: 0;
+        text-align: center;
+        font-size: 1.125rem;
+        font-weight: 500;
+      }
+      @keyframes loading-ajar {
+        from {
+          transform: rotateY(0);
+        }
+      }
+      /* Ready: the light gives way to the page, the leaf swings out of the way
+         and the doorway grows until the visitor is through. */
+      #loading.is-open {
+        pointer-events: none;
+      }
+      .is-open .loading-light,
+      .is-open .loading-words {
+        opacity: 0;
+        transition: opacity 0.35s;
+      }
+      .is-open .loading-leaf {
+        transform: rotateY(-100deg);
+        opacity: 0;
+        transition:
+          transform 0.55s var(--leave),
+          opacity 0.2s 0.45s;
+      }
+      .is-open .loading-wall {
+        clip-path: polygon(
+          evenodd,
+          0 0,
+          100% 0,
+          100% 100%,
+          0 100%,
+          0 0,
+          0 0,
+          100% 0,
+          100% 100%,
+          0 100%,
+          0 0
+        );
+        transition: clip-path 0.75s 0.35s var(--leave);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loading * {
+          animation: none;
+          transition: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="loading" role="status">
+      <div class="loading-wall"></div>
+      <div class="loading-door" aria-hidden="true">
+        <div class="loading-light"></div>
+        <div class="loading-leaf"><i></i><i></i></div>
+      </div>
+      <p class="loading-words">Opening the door</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

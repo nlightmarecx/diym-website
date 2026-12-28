@@ -15,7 +15,7 @@ const Government = () => {
   const t = GOVERNMENT[lang];
   const request = (
     <CTAButton
-      to="/contact?need=capability"
+      to="/contact"
       label={t.request}
       variant="cyan"
       size="lg"

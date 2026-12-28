@@ -437,69 +437,127 @@
     0 18px 34px -10px var(--resin);
 }
 
-/* ---- Film strip ---- */
-.film-holes {
-  flex: none;
-  height: 12px;
-  margin-block: 8px;
-  opacity: 0.55;
-  background: repeating-linear-gradient(
-    90deg,
-    #cfe9f2 0 14px,
-    transparent 14px 34px
-  );
+/* ---- Projects: every thumbnail is a door ---- */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem 1.25rem;
 }
-.film-frame {
+.thumbs:not(.thumbs-row) > li:first-child {
+  grid-column: span 2;
+}
+.thumb {
+  display: block;
+}
+.thumb-door {
   position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 5;
+  perspective: 1200px;
+  background: linear-gradient(150deg, #22b8cf, #5fd38d 50%, #ef4444);
+}
+.thumb-leaf {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: #05070b;
-  opacity: 0.5;
-  transition:
-    opacity 0.4s,
-    box-shadow 0.4s;
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-.film-frame:hover {
-  opacity: 0.85;
+.thumb-leaf > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.film-frame.is-active {
-  opacity: 1;
+.thumb:hover .thumb-leaf,
+.thumb:focus-visible .thumb-leaf {
+  transform: rotateY(-24deg);
+}
+.thumb-name {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.thumb-type {
+  color: rgba(255, 255, 255, 0.75);
+}
+/* The last door is the visitor's: ajar, with nothing behind it yet. */
+.thumb-yours .thumb-leaf {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  background: linear-gradient(105deg, #05070b, #171c27);
+  transform: rotateY(-12deg);
+}
+/* Chessteros: its valley with the five leaders of the houses. */
+.thumb-app-figures {
+  position: absolute;
+  inset: auto 4% 5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.thumb-app-figures img {
+  width: 19%;
+  filter: drop-shadow(0 8px 6px rgba(20, 30, 10, 0.45));
+}
+.thumb-app-name {
+  position: absolute;
+  inset: 9% 0 auto;
+  text-align: center;
+  font-size: 15cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 3px 0 #6b3c17,
+    0 6px 26px rgba(30, 60, 110, 0.65);
+}
+@media (max-width: 999px) {
+  .thumbs:not(.thumbs-row) > li:first-child .thumb-door {
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (min-width: 1000px) {
+  .thumbs {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3rem 1.75rem;
+  }
+  .thumbs:not(.thumbs-row) > li:first-child {
+    grid-row: span 2;
+  }
+  /* As tall as the two rows beside it. */
+  .thumbs:not(.thumbs-row) > li:first-child,
+  .thumbs:not(.thumbs-row) > li:first-child :is(.wipe, .wipe > div, .thumb) {
+    display: flex;
+    flex-direction: column;
+  }
+  .thumbs:not(.thumbs-row)
+    > li:first-child
+    :is(.wipe, .wipe > div, .thumb, .thumb-door) {
+    flex: 1;
+  }
+}
+.project-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #05070b;
   box-shadow: 0 0 70px rgba(34, 211, 238, 0.28);
 }
-.caption > * {
-  animation: caption-in 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-@keyframes caption-in {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(26px);
-  }
-  to {
-    clip-path: inset(-30px);
-    transform: none;
-  }
-}
-.nfc path {
-  fill: none;
-  stroke: #22d3ee;
-  stroke-width: 9;
-  stroke-linecap: round;
-  animation: nfc-call 2.4s calc(var(--i) * 0.22s) infinite;
-}
-.nfc circle {
-  fill: #f8574a;
-}
-@keyframes nfc-call {
-  0%,
-  70%,
-  100% {
-    opacity: 0.15;
-  }
-  25% {
-    opacity: 1;
-  }
+.project-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ---- Sample document pages (drawn in HTML, sized by the page's width) ---- */
@@ -643,6 +701,7 @@
   .door-transition {
     display: none;
   }
+  .thumb-leaf,
   .door-leaf,
   .door-room svg,
   .door-spill,
@@ -652,9 +711,7 @@
     transition: none;
   }
   .door-content,
-  .caption > *,
-  .menu-door,
-  .nfc path {
+  .menu-door {
     animation: none;
   }
 }
