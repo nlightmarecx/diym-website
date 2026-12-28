@@ -49,7 +49,7 @@ const Services = () => {
           </p>
           <div className="mt-8">
             <CTAButton
-              to="/contact?need=design"
+              to="/contact"
               label="Book a Vision Session"
               size="lg"
             />

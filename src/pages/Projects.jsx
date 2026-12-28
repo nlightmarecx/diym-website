@@ -1,64 +1,31 @@
-import AudiencePicker from "../components/AudiencePicker";
-import ChessterosPitch from "../components/ChessterosPitch";
-import { CTAButton } from "../components/CTA";
-import FilmStrip from "../components/FilmStrip";
-import { Title } from "../components/Reveal";
+import { Link } from "react-router-dom";
+
+import ProjectThumbs from "../components/ProjectThumbs";
+import { Title, Wipe } from "../components/Reveal";
 import SpacePage from "../components/SpacePage";
-import { CHESSTEROS_FOR, PROJECTS } from "../constants/studio";
-import { useAudience } from "../hooks/useAudience";
+import { PROJECTS } from "../constants/studio";
 
-const Projects = () => {
-  const [audience, setAudience] = useAudience();
-  const items = audience
-    ? PROJECTS.filter((p) => p.for.includes(audience))
-    : PROJECTS;
-  const chessFirst = !audience || CHESSTEROS_FOR.includes(audience);
-
-  return (
-    <SpacePage title="Projects">
-      <div className="page-x pb-14">
-        <Title
-          as="h1"
-          className="text-[clamp(2.4rem,6vw,5.2rem)] font-bold leading-[1.08]"
-        >
-          Things we made real
-        </Title>
-        <div className="mt-6">
-          <AudiencePicker
-            label="Show work for"
-            all="Everyone"
-            value={audience}
-            onChange={setAudience}
-          />
-        </div>
-      </div>
-
-      {/* Chessteros leads, unless the visitor asked for work it is not for. */}
-      {chessFirst && <ChessterosPitch />}
-      <div className={chessFirst ? "mt-24" : ""}>
-        {chessFirst && (
-          <div className="page-x pb-10">
-            <Title className="text-3xl font-bold sm:text-5xl">
-              More things we made
-            </Title>
-          </div>
-        )}
-        <FilmStrip key={audience ?? "all"} items={items} />
-      </div>
-      {!chessFirst && (
-        <div className="mt-24">
-          <ChessterosPitch />
-        </div>
-      )}
-
-      <div className="page-x mt-24 flex flex-wrap items-center gap-x-10 gap-y-6">
-        <Title className="text-3xl font-bold sm:text-5xl">
-          The next frame is yours
-        </Title>
-        <CTAButton to="/contact" label="Start a project" size="lg" />
-      </div>
-    </SpacePage>
-  );
-};
+const Projects = () => (
+  <SpacePage title="Projects">
+    <div className="page-x">
+      <Title
+        as="h1"
+        className="mb-12 text-[clamp(2.4rem,6vw,5.2rem)] font-bold leading-[1.08]"
+      >
+        Things we made real
+      </Title>
+      <ProjectThumbs items={PROJECTS}>
+        <Wipe>
+          <Link to="/contact" className="thumb thumb-yours">
+            <span className="thumb-door">
+              <span className="thumb-leaf">The next door is yours</span>
+            </span>
+            <span className="thumb-name">Start a project</span>
+          </Link>
+        </Wipe>
+      </ProjectThumbs>
+    </div>
+  </SpacePage>
+);
 
 export default Projects;

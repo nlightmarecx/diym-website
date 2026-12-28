@@ -21,18 +21,14 @@ const PlayLink = () => (
     rel="noopener noreferrer"
     className="pitch-play"
   >
-    Play Chessteros
+    Open Chessteros
   </a>
 );
 
 const Actions = () => (
   <div className="flex flex-wrap items-center gap-4">
     <PlayLink />
-    <CTAButton
-      to="/contact?need=workshop"
-      label="Bring it to your school"
-      size="lg"
-    />
+    <CTAButton to="/contact" label="Bring it to your school" size="lg" />
   </div>
 );
 
@@ -44,15 +40,6 @@ const Figures = () => (
       </li>
     ))}
   </ul>
-);
-
-const CastPiece = () => (
-  <img
-    src={img("cast")}
-    alt="A hand holding a cast chess piece"
-    className="pitch-cast"
-    draggable={false}
-  />
 );
 
 const Facts = ({ page }) => (
@@ -110,19 +97,16 @@ const Pops = ({ page }) =>
 // React 18 passes `inert` through only as a string.
 const off = (hidden) => (hidden ? "" : undefined);
 
-// How much scrolling each beat takes, in screens: the door, the opening, one
-// beat per page, the ending.
-const BEATS = [1.1, 0.9, ...PAGES.map(() => 0.9), 0.7];
+// How much scrolling each beat takes, in screens: the opening, then one per
+// page. The last page, the Laboratory, holds the buttons.
+const BEATS = [0.8, ...PAGES.map(() => 0.9)];
 const TOTAL = BEATS.reduce((a, b) => a + b, 0);
 const START = BEATS.map((_, i) => BEATS.slice(0, i).reduce((a, b) => a + b, 0));
-const FIRST_PAGE = 2;
-const END = BEATS.length - 1;
+const LAST = PAGES.length - 1;
 
-// Wide screens: the stage stays put while the scroll opens the door, walks the
-// visitor in and turns the pages.
+// Wide screens: the stage stays put while the scroll turns the pages.
 function Stage() {
   const section = useRef(null);
-  const stage = useRef(null);
   const [beat, setBeat] = useState(0);
 
   const layout = useCallback(() => {
@@ -130,11 +114,7 @@ function Stage() {
     if (!el) return;
     const vh = window.innerHeight;
     const at = Math.max(0, -el.getBoundingClientRect().top / vh);
-    stage.current.style.setProperty(
-      "--open",
-      Math.min(1, at / (BEATS[0] * 0.95)).toFixed(4),
-    );
-    let i = END;
+    let i = BEATS.length - 1;
     while (i > 0 && at < START[i]) i -= 1;
     setBeat(i);
   }, []);
@@ -173,12 +153,11 @@ function Stage() {
       aria-label="Chessteros"
       style={{ height: `${(TOTAL + 1) * 100}vh` }}
     >
-      <div ref={stage} className={`pitch-stage ${beat > 1 ? "is-inside" : ""}`}>
-        <h2 className={`pitch-invite glow-text ${state(0)}`}>{PITCH.door}</h2>
+      <div className={`pitch-stage ${beat > 0 ? "is-inside" : ""}`}>
         <div className="pitch-world">
           <img src={img("valley")} alt="" className="pitch-valley" />
-          <div className={`pitch-opening ${state(1)}`} inert={off(beat !== 1)}>
-            <p className="pitch-name">{PITCH.title}</p>
+          <div className={`pitch-opening ${state(0)}`} inert={off(beat !== 0)}>
+            <h1 className="pitch-name">{PITCH.title}</h1>
             <p className="pitch-lead">{PITCH.lead}</p>
             <p className="pitch-text">{PITCH.text}</p>
             <Figures />
@@ -186,53 +165,33 @@ function Stage() {
           {PAGES.map((page, i) => (
             <article
               key={page.id}
-              className={`pitch-page ${state(FIRST_PAGE + i)}`}
-              inert={off(beat !== FIRST_PAGE + i)}
+              className={`pitch-page ${state(1 + i)}`}
+              inert={off(beat !== 1 + i)}
             >
               <div className="pitch-words">
-                <h3>{page.name}</h3>
+                <h2>{page.name}</h2>
                 <p className="pitch-line">{page.title}</p>
                 <p>{page.text}</p>
                 <Facts page={page} />
+                {i === LAST && <Actions />}
               </div>
               <div className="pitch-show">
-                <Screen page={page} live={beat === FIRST_PAGE + i} />
+                <Screen page={page} live={beat === 1 + i} />
                 <Pops page={page} />
               </div>
             </article>
           ))}
-          <div
-            className={`pitch-ending ${state(END)}`}
-            inert={off(beat !== END)}
-          >
-            <div>
-              <h3>{PITCH.endTitle}</h3>
-              <p className="pitch-text">{PITCH.endText}</p>
-              <Actions />
-            </div>
-            <CastPiece />
-          </div>
         </div>
-        <div className="pitch-door" aria-hidden="true">
-          <div>
-            <span />
-            <span />
-          </div>
-        </div>
-        <nav
-          aria-label="Pages of the Chessteros app"
-          className={`pitch-menu ${beat > 0 ? "is-on" : ""}`}
-          inert={off(beat === 0)}
-        >
+        <nav aria-label="Pages of the Chessteros app" className="pitch-menu">
           {PAGES.map((page, i) => {
-            const on = beat === FIRST_PAGE + i;
+            const on = beat === 1 + i;
             return (
               <button
                 key={page.id}
                 type="button"
                 aria-label={`${page.name}: ${page.title}`}
                 aria-current={on || undefined}
-                onClick={() => goTo(FIRST_PAGE + i)}
+                onClick={() => goTo(1 + i)}
               >
                 <img
                   src={img(`pad-${page.id}${on ? "-on" : ""}`)}
@@ -253,7 +212,7 @@ const Stack = () => (
   <section id="chessteros" aria-label="Chessteros" className="pitch-stack">
     <div className="pitch-stack-top">
       <img src={img("valley")} alt="" className="pitch-valley" />
-      <h2 className="pitch-name">{PITCH.title}</h2>
+      <h1 className="pitch-name">{PITCH.title}</h1>
       <p className="pitch-lead">{PITCH.lead}</p>
       <Figures />
     </div>
@@ -268,7 +227,7 @@ const Stack = () => (
             <img src={img(`pad-${page.id}-on`)} alt="" className="w-20" />
             <div>
               <Title
-                as="h3"
+                as="h2"
                 className="text-3xl font-bold text-[#ffdf94] sm:text-5xl"
               >
                 {page.name}
@@ -291,12 +250,7 @@ const Stack = () => (
           <Facts page={page} />
         </article>
       ))}
-      <div className="mt-20 max-w-2xl">
-        <Title as="h3" className="text-3xl font-bold sm:text-5xl">
-          {PITCH.endTitle}
-        </Title>
-        <p className="mb-6 mt-4 text-lg leading-relaxed">{PITCH.endText}</p>
-        <CastPiece />
+      <div className="mt-8">
         <Actions />
       </div>
     </div>

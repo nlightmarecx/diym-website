@@ -1,12 +1,13 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { CTA, Loader, Navbar } from "../components";
+import { CTA, Navbar } from "../components";
 import { CTAButton, CTAGroup } from "../components/CTA";
 import { VISITOR_NAME_KEY } from "../constants/social";
 import { findAudience } from "../constants/studio";
 import { saveAudience } from "../hooks/useAudience";
+import { SceneReady, useSceneLoading } from "../hooks/useSceneLoading";
 import SocialIcons from "../components/SocialIcons";
 import CosmosIntro from "../scenes/CosmosIntro";
 import {
@@ -220,11 +221,7 @@ const Cosmos = () => {
   const [introVisible, setIntroVisible] = useState(true);
   const [atStart, setAtStart] = useState(true);
   const reducedMotion = usePrefersReducedMotion();
-  const [sceneReady, setSceneReady] = useState(false);
-  // Wait one frame so the first rendered frame is on screen before fading in.
-  const onSceneReady = useCallback(() => {
-    requestAnimationFrame(() => setSceneReady(true));
-  }, []);
+  const onSceneReady = useSceneLoading();
 
   useEffect(() => {
     const onScroll = () => {
@@ -274,26 +271,15 @@ const Cosmos = () => {
           camera={{ fov: 75, near: 0.1, far: 2000, position: [0, 0, 3] }}
           dpr={[1, 2]}
         >
-          <Suspense fallback={<Loader />}>
+          <Suspense fallback={null}>
             <CosmosIntro
               progressRef={progressRef}
               reducedMotion={reducedMotion}
-              onReady={onSceneReady}
             />
+            <SceneReady onReady={onSceneReady} />
           </Suspense>
         </Canvas>
       </div>
-
-      {/* Covers the canvas in the picture's edge colour until the scene has
-          loaded, then fades out, so nothing jumps from black to space. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[15] transition-opacity duration-[1200ms] ease-out"
-        style={{
-          backgroundColor: CUBE_EDGE_COLOR,
-          opacity: sceneReady ? 0 : 1,
-        }}
-      />
 
       {/* The studio line over the planet. Each word fades in as the visitor
           scrolls. Only the button takes clicks. */}

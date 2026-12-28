@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import { Title } from "../components/Reveal";
 import SocialIcons from "../components/SocialIcons";
 import SpacePage from "../components/SpacePage";
 import { COMPANY_LINKEDIN_URL as LINKEDIN } from "../constants";
-import { NEEDS } from "../constants/studio";
 
 // Contact form, styled after Luka's "Sign-Up Form" (The Odin Project):
 // a dark card with a glowing cyan border, fieldsets with cyan legends and a
@@ -37,15 +35,6 @@ const Fieldset = ({ legend, children }) => (
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
-  // What the visitor needs; a link like /contact?need=workshop preselects one.
-  const [params] = useSearchParams();
-  const [needs, setNeeds] = useState(() =>
-    NEEDS.filter((n) => n.id === params.get("need")).map((n) => n.id),
-  );
-  const toggleNeed = (id) =>
-    setNeeds((list) =>
-      list.includes(id) ? list.filter((n) => n !== id) : [...list, id],
-    );
   const [honeypot, setHoneypot] = useState(false);
   // idle | sending | sent | error
   const [status, setStatus] = useState("idle");
@@ -73,10 +62,6 @@ const Contact = () => {
           access_key: WEB3FORMS_KEY,
           name: form.name,
           email: form.email,
-          needs:
-            NEEDS.filter((n) => needs.includes(n.id))
-              .map((n) => n.label)
-              .join(", ") || "Not chosen",
           message: form.message,
           subject: "New message from doorinsideyourbrain.com",
           from_name: "DIYB website",
@@ -87,7 +72,6 @@ const Contact = () => {
       if (!res.ok || data.success === false) throw new Error(data.message);
       setStatus("sent");
       setForm({ name: "", email: "", message: "" });
-      setNeeds([]);
     } catch {
       setStatus("error");
     }
@@ -131,26 +115,6 @@ const Contact = () => {
             </div>
           ) : (
             <form onSubmit={onSubmit}>
-              <Fieldset legend="What do you need?">
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {NEEDS.map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      aria-pressed={needs.includes(n.id)}
-                      onClick={() => toggleNeed(n.id)}
-                      className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors ${
-                        needs.includes(n.id)
-                          ? "border-cyan-300 bg-cyan-300 text-black"
-                          : "border-cyan-400/40 text-white hover:border-cyan-300"
-                      }`}
-                    >
-                      {n.label}
-                    </button>
-                  ))}
-                </div>
-              </Fieldset>
-
               <Fieldset legend="About you">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm text-white/[0.85]">
